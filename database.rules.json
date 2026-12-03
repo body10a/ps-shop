@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "shops": {
+      "$shop": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}
