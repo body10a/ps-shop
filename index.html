@@ -2,42 +2,72 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إدارة أجهزة المحل</title>
 <style>
-:root{--bg:#f3f4f8;--card:#fff;--tx:#14171f;--mut:#667085;--ac:#2f6bff;--ok:#16874a;--bad:#d6393b;--line:#dde1ea;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1017;--card:#171c28;--tx:#eef1f7;--mut:#8f98ab;--ac:#5b8cff;--ok:#2fbf6b;--bad:#ff5b5b;--line:#262e3f;color-scheme:dark}}
+:root{--bg:#0b0b0c;--card:#151517;--card2:#1c1c1f;--tx:#f5f2ea;--mut:#9d998e;--gold:#d4af37;--gold2:#f0d27a;--ok:#1f7a47;--bad:#c0392b;--red:#ff6b5e;--line:#2a2a2f;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Tahoma,"Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:14px}
-.grid{display:grid;grid-template-columns:1fr;gap:12px}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -120px,#1d1a10 0%,var(--bg) 60%) no-repeat,var(--bg);color:var(--tx);font:16px/1.5 Tahoma,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
+.brand{display:flex;align-items:center;gap:12px;direction:ltr;padding:10px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.logo{width:50px;height:50px;flex:none}
+.bt{min-width:0;text-align:left}
+.bn{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:20px;letter-spacing:.2em;line-height:1.1;background:linear-gradient(90deg,#f6e3a1,#d4af37 55%,#a9871f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bs{font-size:10.5px;letter-spacing:.42em;color:var(--tx);opacity:.8;margin-top:5px;text-transform:uppercase}
+.bsub{display:flex;align-items:center;gap:8px;margin-top:7px;direction:rtl;justify-content:flex-end;flex-wrap:wrap}
+.bsub .sub{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;border:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5;margin-bottom:12px}
+.tab{flex:1;border:0;background:transparent;color:var(--mut);padding:10px 6px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+.tab.act{background:var(--gold);color:#16130a;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.st span{display:block;font-size:12px;color:var(--mut)}
+.st b{font-size:18px;color:var(--gold2)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
 @media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .grid>.card{margin:0}
-h1{font-size:20px;margin:6px 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.warn{border-color:#e0a100}
+.full{grid-column:1/-1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.dev{box-shadow:inset -4px 0 0 var(--line)}
+.dev.run{box-shadow:inset -4px 0 0 var(--gold)}
+.dev.over{box-shadow:inset -4px 0 0 var(--red)}
+.warn{border-color:#a8861f;background:#1d190c}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.card>.row:first-child{margin-top:0}
 .mut{color:var(--mut);font-size:13px}
-input,select{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
-.rt input{flex:0 0 96px}
-.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:15px;background:var(--ac);color:#fff;cursor:pointer}
-.ghost{background:transparent;color:var(--ac);border:1px solid var(--line)}
-.bad{background:var(--bad)}
-.ok{background:var(--ok)}
-.btn:disabled{opacity:.45}
-.tag{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--line)}
-.tag.on{background:var(--ok);color:#fff}
-.tag.off{background:var(--bad);color:#fff}
-.timer{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
-.late{color:var(--bad)}
+input,select{flex:1;min-width:84px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e0e10;color:var(--tx);font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:8px}
+.rates label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.rates input{min-width:0;width:100%}
+.rates.two{grid-template-columns:1fr 1fr}
+.it{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.it .row{margin-top:0}
+.card2{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:15px;font-weight:700;background:var(--gold);color:#16130a;cursor:pointer}
+.ghost{background:transparent;color:var(--gold2);border:1px solid #4a4222;font-weight:400}
+.bad{background:var(--bad);color:#fff}
+.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.4}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.tag{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--card2);color:var(--gold2);border:1px solid var(--line)}
+.tag.on{background:var(--ok);color:#fff;border-color:transparent}
+.tag.off{background:var(--bad);color:#fff;border-color:transparent}
+.timer{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;color:var(--gold2)}
+.late{color:var(--red)}
 .soon{color:#e0a100}
-.tot{font-size:18px;font-weight:700;margin-top:8px}
+.tot{font-size:18px;font-weight:800;margin-top:8px;color:var(--gold2)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>إدارة أجهزة المحل <span id="conn" class="tag">جاري الاتصال...</span></h1>
+<header class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0c" stroke="#d4af37" stroke-width="2"/><path d="M16 24h32c5 0 9 4 10 10l2 10c.7 4-2 7-6 6-3-.3-5-2-7-5l-2-3H19l-2 3c-2 3-4 4.7-7 5-4 1-6.7-2-6-6l2-10c1-6 5-10 10-10z" stroke="#f5f2ea" stroke-width="2" stroke-linejoin="round"/><text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#d4af37">AK</text></svg><div class="bt"><div class="bn">ABU AL-KHAIR</div><div class="bs">Gaming Shop</div><div class="bsub"><span id="conn" class="tag">جاري الاتصال...</span><span class="sub">إدارة أجهزة المحل</span></div></div></header>
 <div id="app"><div class="card mut">جاري التحميل...</div></div>
 </div>
 <script type="module">
@@ -47,6 +77,8 @@ import { getDatabase, ref, onValue, set, update, push, runTransaction } from "ht
 /* ===== إعدادات المحل ===== */
 const FB_CONFIG = { databaseURL: 'https://psbb-639dd-default-rtdb.firebaseio.com', projectId: 'psbb-639dd' };
 const SHOP = 'ps7q2m9k4x8w1d5n6b3v';
+const NTFY = 'https://ntfy.sh';
+const TOPIC = 'abukhair-4lx4lnn1ied7ert6';
 /* ======================== */
 
 const MAX = 10, MIN = 60000, HOUR = 3600000;
@@ -64,6 +96,7 @@ const hms = ms => { const q = Math.floor(ms / 1000); return pad(Math.floor(q / 3
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = v => { const n = +v; return Number.isFinite(n) ? n : 0; };
 const ML = m => (m == 4 ? 'رباعي' : m == 3 ? 'ثلاثي' : 'ثنائي');
+const modeText = x => (x.mix ? x.mix.split('>').map(ML).join(' ← ') : ML(x.mode));
 const fdt = at => { const d = new Date(at); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const monthOf = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -76,11 +109,27 @@ let offset = 0;
 const now = () => Math.round(Date.now() + offset);
 
 const billedMs = (s, t) => { const el = Math.max(0, t - s.start); return s.fixed ? Math.min(el, s.booked) : el; };
-const timeCost = (s, t) => Math.round(s.rate * billedMs(s, t) / HOUR);
+const segsOf = s => [{ at: s.start, mode: s.mode, rate: s.rate }].concat(s.changes || []);
+const curSeg = s => { const g = segsOf(s); return g[g.length - 1]; };
+const segCosts = (s, t) => {
+  const segs = segsOf(s), end = s.fixed ? Math.min(t, s.start + s.booked) : t;
+  return segs.map((g, i) => {
+    const to = i + 1 < segs.length ? segs[i + 1].at : end;
+    const ms = Math.max(0, Math.min(to, end) - g.at);
+    return { mode: g.mode, rate: g.rate, ms, cost: Math.round(g.rate * ms / HOUR) };
+  });
+};
+const timeCost = (s, t) => sumBy(segCosts(s, t), x => x.cost);
 const ordSum = s => sumBy(s.orders, o => o.p * o.q);
 const ordCost = s => sumBy(s.orders, o => o.c * o.q);
 const totalOf = (s, t) => timeCost(s, t) + ordSum(s);
-const recordOf = (s, at) => ({ t: at, dev: s.dev, mode: s.mode, ms: billedMs(s, at), time: timeCost(s, at), ord: ordSum(s), oc: ordCost(s), tot: totalOf(s, at) });
+const recordOf = (s, at) => {
+  const r = { t: at, dev: s.dev, mode: curSeg(s).mode, ms: billedMs(s, at), time: timeCost(s, at), ord: ordSum(s), oc: ordCost(s), tot: totalOf(s, at) };
+  const path = segsOf(s).map(g => g.mode).filter((m, i, a) => i === 0 || m !== a[i - 1]);
+  if (path.length > 1) r.mix = path.join('>');
+  if (s.trail) r.trail = s.trail;
+  return r;
+};
 
 const alertSeen = k => { try { return JSON.parse(lsGet(KEY_ALERTS) || '[]').includes(k); } catch (e) { return false; } };
 const alertMark = k => { let a = []; try { a = JSON.parse(lsGet(KEY_ALERTS) || '[]'); } catch (e) {} a.push(k); lsSet(KEY_ALERTS, JSON.stringify(a.slice(-300))); };
@@ -100,6 +149,8 @@ function normSession(x) {
   return {
     sid: String(x.sid || ''), dev: String(x.dev || ''), start: num(x.start), mode: num(x.mode) || 2,
     rate: num(x.rate), fixed: !!x.fixed, booked: num(x.booked),
+    moves: num(x.moves), trail: String(x.trail || ''),
+    changes: toList(x.changes, (id, c) => ({ id, at: num(c.at), mode: num(c.mode) || 2, rate: num(c.rate) })).sort((a, b) => a.at - b.at),
     orders: toList(x.orders, (id, o) => ({ id, n: String(o.n || 'طلب'), p: num(o.p), c: num(o.c), q: Math.max(1, num(o.q) || 1) })),
     ending: x.ending && typeof x.ending === 'object' ? { at: num(x.ending.at), rec: x.ending.rec || {} } : null
   };
@@ -112,17 +163,19 @@ function fromVal(v) {
     d2: num(d.d2), d3: num(d.d3), d4: num(d.d4),
     s: d.session && typeof d.session === 'object' ? normSession(d.session) : null
   }));
-  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot) })).sort((a, b) => a.t - b.t);
+  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || '') })).sort((a, b) => a.t - b.t);
   const days = toList(v.days, (id, x) => ({ id, at: num(x.at), n: num(x.n), play: num(x.play), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot) })).sort((a, b) => a.at - b.at);
   const expenses = toList(v.expenses, (id, x) => ({ id, t: num(x.t), name: String(x.name || ''), amt: num(x.amt) })).sort((a, b) => a.t - b.t);
   const items = toList(v.items, (id, x) => ({ id, name: String(x.name || ''), price: num(x.price), cost: num(x.cost) }));
   const auth = st.auth && typeof st.auth === 'object' && st.auth.user && st.auth.hash ? { user: String(st.auth.user), hash: String(st.auth.hash) } : null;
   const close = v.close && typeof v.close === 'object' && v.close.id ? v.close : null;
-  return { devices, history, days, expenses, items, settings: { warn: num(st.warn) || 5, auth }, close };
+  const push = {};
+  Object.entries(v.push && typeof v.push === 'object' ? v.push : {}).forEach(([sid, r]) => { if (r && typeof r === 'object') push[sid] = { w: num(r.w), e: num(r.e), m: num(r.m) }; });
+  return { devices, history, days, expenses, items, push, settings: { warn: num(st.warn) || 5, auth, push: st.push !== false }, close };
 }
 
 let S = fromVal(null);
-const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set() };
+const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set(), xfer: null };
 let loaded = false, loadErr = '', connected = null, AC = null;
 
 /* ===== الواجهة ===== */
@@ -138,10 +191,10 @@ function buildView() {
   }
   if (!loggedIn()) return lockHTML();
   const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
-  const tabs = `<div class="row">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</div>`;
-  const body = UI.tab === 'set' ? authCard() + warnCard() + addDeviceCard() + devRatesCards() + itemsCard() + resetCard()
+  const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</nav>`;
+  const body = UI.tab === 'set' ? addDeviceCard() + devRatesCards() + itemsCard() + pushCard() + warnCard() + authCard() + resetCard()
     : UI.tab === 'acc' ? accCard() : mainBody();
-  return msgs + tabs + `<div class="grid">${body}</div>`;
+  return tabs + msgs + (UI.tab === 'main' ? statsStrip() : '') + `<div class="grid">${body}</div>`;
 }
 function captureForm() {
   const host = $('app'), vals = {};
@@ -160,9 +213,13 @@ function restoreForm(c) {
   }
   UI.noKeep.clear();
 }
-const tabBtn = (id, label) => `<button class="btn ${UI.tab === id ? '' : 'ghost'}" data-a="tab" data-id="${id}">${label}</button>`;
+const tabBtn = (id, label) => `<button class="tab${UI.tab === id ? ' act' : ''}" data-a="tab" data-id="${id}">${label}</button>`;
+function statsStrip() {
+  const L = S.history, active = S.devices.filter(d => d.s).length;
+  return `<div class="stats"><div class="st"><span>إجمالي اليوم</span><b>${sumBy(L, x => x.tot)} ج</b></div><div class="st"><span>جلسات مقفولة</span><b>${L.length}</b></div><div class="st"><span>شغال دلوقتي</span><b>${active}/${S.devices.length}</b></div></div>`;
+}
 function lockHTML() {
-  return `<div class="card"><div class="row"><b>تسجيل الدخول</b></div>` +
+  return `<div class="card" style="max-width:420px;margin:0 auto"><div class="row"><b>تسجيل الدخول</b></div>` +
     `<div class="row"><input id="lu" placeholder="اسم المستخدم" autocomplete="username"><input id="lp" type="password" placeholder="كلمة السر" autocomplete="current-password"></div>` +
     `${UI.err ? `<div class="mut late">${esc(UI.err)}</div>` : ''}` +
     `<div class="row"><button class="btn" style="width:100%" data-a="login">دخول</button></div></div>`;
@@ -181,20 +238,18 @@ function addDeviceCard() {
   const n = S.devices.length, full = n >= MAX;
   return `<div class="card"><div class="row"><b>إضافة جهاز</b><span class="mut">${n} من ${MAX}</span></div>` +
     `<div class="row"><input id="nm" placeholder="اسم الجهاز مثلاً PS5 1"><select id="tp"><option>PS5</option><option>PS4</option></select></div>` +
-    `<div class="row rt"><span class="mut">ثنائي</span><input id="r2" type="number" inputmode="decimal" placeholder="السعر"><span id="r3l" class="mut">ثلاثي</span><input id="r3" type="number" inputmode="decimal" placeholder="السعر"><span class="mut">رباعي</span><input id="r4" type="number" inputmode="decimal" placeholder="السعر"></div>` +
+    `<div class="rates"><label><span>ثنائي</span><input id="r2" type="number" inputmode="decimal" placeholder="السعر"></label><label id="r3l"><span>ثلاثي</span><input id="r3" type="number" inputmode="decimal" placeholder="السعر"></label><label><span>رباعي</span><input id="r4" type="number" inputmode="decimal" placeholder="السعر"></label></div>` +
     `<div class="row"><button class="btn" style="width:100%" data-a="add" ${full ? 'disabled' : ''}>${full ? 'وصلت للحد الأقصى ' + MAX + ' أجهزة' : 'إضافة الجهاز'}</button></div></div>`;
 }
 function devRatesCards() {
   return S.devices.map(d => `<div class="card"><div class="row"><b>${esc(d.name)}</b><span class="tag">${esc(d.type)}</span></div>` +
-    `<div class="row rt"><span class="mut">ثنائي</span><input id="r-${d.id}-d2" type="number" inputmode="decimal" data-rate="d2" data-id="${d.id}" value="${d.d2}">` +
-    `${d.type === 'PS5' ? `<span class="mut">ثلاثي</span><input id="r-${d.id}-d3" type="number" inputmode="decimal" data-rate="d3" data-id="${d.id}" value="${d.d3}">` : ''}` +
-    `<span class="mut">رباعي</span><input id="r-${d.id}-d4" type="number" inputmode="decimal" data-rate="d4" data-id="${d.id}" value="${d.d4}"></div>` +
+    `<div class="rates"><label><span>ثنائي</span><input id="r-${d.id}-d2" type="number" inputmode="decimal" data-rate="d2" data-id="${d.id}" value="${d.d2}"></label>${d.type === 'PS5' ? `<label><span>ثلاثي</span><input id="r-${d.id}-d3" type="number" inputmode="decimal" data-rate="d3" data-id="${d.id}" value="${d.d3}"></label>` : ''}<label><span>رباعي</span><input id="r-${d.id}-d4" type="number" inputmode="decimal" data-rate="d4" data-id="${d.id}" value="${d.d4}"></label></div>` +
     `<div class="row"><span class="mut">${d.s ? 'شغال دلوقتي، مينفعش يتمسح' : ''}</span><button class="btn ${UI.del === d.id ? 'bad' : 'ghost'}" data-a="del" data-id="${d.id}" ${d.s ? 'disabled' : ''}>${UI.del === d.id ? 'تأكيد الحذف' : 'حذف الجهاز'}</button></div></div>`).join('');
 }
 function itemsCard() {
   return `<div class="card"><div class="row"><b>الأصناف</b><span class="mut">${S.items.length} صنف</span></div>` +
     `<div class="row"><input id="in" placeholder="اسم الصنف"><input id="ip" type="number" inputmode="decimal" placeholder="سعر البيع" style="flex:0 0 96px"><input id="ic" type="number" inputmode="decimal" placeholder="التكلفة" style="flex:0 0 96px"><button class="btn ok" data-a="addItem">إضافة</button></div>` +
-    S.items.map(it => `<div class="row rt"><span>${esc(it.name)}</span><span class="mut">بيع</span><input id="ip-${it.id}" type="number" inputmode="decimal" data-it="price" data-id="${it.id}" value="${it.price}"><span class="mut">تكلفة</span><input id="ic-${it.id}" type="number" inputmode="decimal" data-it="cost" data-id="${it.id}" value="${it.cost}"><button class="btn ghost" data-a="delItem" data-id="${it.id}">×</button></div>`).join('') +
+    S.items.map(it => `<div class="it"><div class="row"><b>${esc(it.name)}</b><button class="btn ghost" data-a="delItem" data-id="${it.id}">×</button></div><div class="rates two"><label><span>سعر البيع</span><input id="ip-${it.id}" type="number" inputmode="decimal" data-it="price" data-id="${it.id}" value="${it.price}"></label><label><span>التكلفة</span><input id="ic-${it.id}" type="number" inputmode="decimal" data-it="cost" data-id="${it.id}" value="${it.cost}"></label></div></div>`).join('') +
     `</div>`;
 }
 function resetCard() {
@@ -203,7 +258,7 @@ function resetCard() {
 }
 function mainBody() {
   let h = S.devices.map(d => deviceCard(d, now())).join('');
-  if (!S.devices.length) h += `<p class="mut" style="text-align:center">لسه مفيش أجهزة، ضيفها من تاب الإعدادات</p>`;
+  if (!S.devices.length) h += `<div class="card mut full" style="text-align:center">لسه مفيش أجهزة، ضيفها من تاب الإعدادات</div>`;
   return h + todayCard() + daysCard();
 }
 
@@ -218,7 +273,7 @@ function todayCard() {
   if (S.close) h += `<div class="mut">جاري قفل اليوم وحفظه...</div>`;
   else if (UI.close) h += `<div class="row"><button class="btn bad" data-a="doClose">تأكيد قفل اليوم</button><button class="btn ghost" data-a="cancelClose">إلغاء</button></div>`;
   else h += `<div class="row"><button class="btn" data-a="close" ${active || !L.length ? 'disabled' : ''}>قفل اليوم</button></div>`;
-  L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.dev)} · ${ML(x.mode)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
+  L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
   return h + `</div>`;
 }
 function daysCard() {
@@ -259,20 +314,44 @@ function itemChips(id) {
   if (!S.items.length) return `<div class="mut">ضيف أصناف من الإعدادات عشان تظهر هنا</div>`;
   return `<div class="row">${S.items.map(it => `<button class="btn ghost" data-a="pick" data-id="${id}" data-k="${it.id}">${esc(it.name)} · ${it.price} ج</button>`).join('')}</div>`;
 }
+const destMode = (dev, mode) => ((dev.type === 'PS5' ? [2, 3, 4] : [2, 4]).includes(mode) ? mode : 4);
+const rateFor = (dev, mode) => num(mode === 4 ? dev.d4 : mode === 3 ? dev.d3 : dev.d2);
+function xferBlock(d) {
+  const s = d.s, id = d.id;
+  const targets = S.devices.filter(e => e.id !== id && !(e.s && e.s.ending));
+  if (!targets.length) return '';
+  if (UI.xfer !== id) return `<div class="row"><button class="btn ghost" data-a="xferp" data-id="${id}">نقل / تبديل لجهاز تاني</button></div>`;
+  let h = `<div class="card2"><div class="row"><b>اختار الجهاز</b><button class="btn ghost" data-a="xferx">إلغاء</button></div>`;
+  targets.forEach(e => {
+    const m1 = destMode(e, curSeg(s).mode);
+    let line = `جلستك هتتحسب ${ML(m1)} ${rateFor(e, m1)} ج/ساعة`;
+    if (e.s) { const m2 = destMode(d, curSeg(e.s).mode); line += ` · جلسته ${ML(m2)} ${rateFor(d, m2)} ج/ساعة`; }
+    h += `<div class="row"><button class="btn${e.s ? ' ghost' : ''}" style="flex:1" data-a="xfer" data-id="${id}" data-k="${e.id}">${e.s ? 'تبديل مع' : 'نقل إلى'} ${esc(e.name)}</button></div><div class="mut">${line}</div>`;
+  });
+  return h + `<div class="mut" style="margin-top:6px">الوقت والطلبات بتتنقل مع الجلسة، والسعر بيتغير من اللحظة دي بس.</div></div>`;
+}
+function timeLines(s, e) {
+  const sc = segCosts(s, e);
+  const mv = s.trail ? `<div class="row mut"><span>اتنقلت: ${esc(s.trail.split('|').join(' ← '))}</span></div>` : '';
+  if (sc.length === 1) return mv + `<div class="row"><span class="mut">الوقت (${s.rate} ج/ساعة)</span><b>${timeCost(s, e)} ج</b></div>`;
+  return mv + sc.map(x => `<div class="row mut"><span>${ML(x.mode)} · ${hms(x.ms)} · ${x.rate} ج/ساعة</span><span>${x.cost} ج</span></div>`).join('') +
+    `<div class="row"><span class="mut">إجمالي الوقت</span><b>${timeCost(s, e)} ج</b></div>`;
+}
 function deviceCard(d, t) {
   const s = d.s, id = d.id;
-  let h = `<div class="card"><div class="row"><b>${esc(d.name)}</b><span class="tag">${esc(d.type)}</span>`;
+  const cls = !s ? 'free' : s.fixed && s.booked - (t - s.start) <= 0 ? 'run over' : 'run';
+  let h = `<div class="card dev ${cls}"><div class="row"><b>${esc(d.name)}</b><span class="tag">${esc(d.type)}</span>`;
   if (!s) {
     h += `<span class="mut">متاح</span></div>`;
     h += UI.panel === id ? startPanel(d) : `<div class="row"><button class="btn" data-a="panel" data-id="${id}">بدء جلسة</button></div>`;
     return h + `</div>`;
   }
-  h += `<span class="tag">${ML(s.mode)}</span></div>`;
+  h += `<span class="tag">${ML(curSeg(s).mode)}</span></div>`;
   if (s.ending) return h + `<div class="mut">جاري حفظ الحساب...</div><div class="tot">الإجمالي ${s.ending.rec.tot} جنيه</div></div>`;
   if (UI.end === id) {
     const e = UI.endAt;
     return h + `<div class="row"><span class="mut">مدة الحساب</span><b>${hms(billedMs(s, e))}</b></div>` +
-      `<div class="row"><span class="mut">الوقت (${s.rate} ج/ساعة)</span><b>${timeCost(s, e)} ج</b></div>` +
+      timeLines(s, e) +
       `<div class="row"><span class="mut">الطلبات (${s.orders.length})</span><b>${ordSum(s)} ج</b></div>` +
       `<div class="tot">الإجمالي ${totalOf(s, e)} جنيه</div>` +
       `<div class="row"><button class="btn ok" data-a="confirm" data-id="${id}">تأكيد وحفظ الحساب</button><button class="btn ghost" data-a="cancelEnd" data-id="${id}">رجوع</button></div></div>`;
@@ -280,10 +359,13 @@ function deviceCard(d, t) {
   const fx = s.fixed, rem = s.booked - (t - s.start);
   h += `<div class="row"><span class="mut">${fx ? 'متبقي' : 'مدة اللعب'}</span><span class="timer${fx && rem <= 0 ? ' late' : ''}" data-t="${id}">${hms(fx ? Math.max(0, rem) : t - s.start)}</span></div>`;
   if (fx && rem <= 0) h += `<div class="mut late">انتهى الوقت، زوّد الوقت أو أنهي الجلسة</div>`;
-  h += `<div class="mut">سعر الساعة ${s.rate} ج</div><div class="tot">الإجمالي <span data-m="tot-${id}">${totalOf(s, t)}</span> جنيه <span class="mut">(الوقت <span data-m="tc-${id}">${timeCost(s, t)}</span> + الطلبات ${ordSum(s)})</span></div>`;
+  h += `<div class="mut">سعر الساعة ${curSeg(s).rate} ج</div><div class="tot">الإجمالي <span data-m="tot-${id}">${totalOf(s, t)}</span> جنيه <span class="mut">(الوقت <span data-m="tc-${id}">${timeCost(s, t)}</span> + الطلبات ${ordSum(s)})</span></div>`;
   s.orders.forEach(o => { h += `<div class="row mut"><span>${esc(o.n)}${o.q > 1 ? ` × ${o.q}` : ''}</span><span>${o.p * o.q} ج <button class="btn ghost" style="padding:2px 9px" data-a="rmo" data-id="${id}" data-k="${o.id}">×</button></span></div>`; });
   h += qtyRow(id) + itemChips(id);
   h += `<div class="row"><input id="on-${id}" placeholder="الصنف (اختياري)"><input id="op-${id}" type="number" inputmode="decimal" placeholder="السعر" style="flex:0 0 90px"><input id="oc-${id}" type="number" inputmode="decimal" placeholder="تكلفة" style="flex:0 0 90px"><button class="btn ok" data-a="addo" data-id="${id}">إضافة</button></div>`;
+  h += xferBlock(d);
+  const others = (d.type === 'PS5' ? [2, 3, 4] : [2, 4]).filter(m => m !== curSeg(s).mode);
+  h += `<div class="row">${others.map(m => `<button class="btn ghost" style="flex:1;min-width:150px" data-a="mode" data-id="${id}" data-m="${m}">حوّل لـ ${ML(m)} (${m === 4 ? d.d4 : m === 3 ? d.d3 : d.d2} ج/ساعة)</button>`).join('')}</div>`;
   h += `<div class="row">${fx ? `<button class="btn ghost" data-a="ext" data-id="${id}">تمديد 30 دقيقة</button>` : '<span></span>'}<button class="btn bad" data-a="end" data-id="${id}">إنهاء الجلسة</button></div>`;
   return h + `</div>`;
 }
@@ -319,7 +401,7 @@ async function startSession(d) {
   const minutes = Math.max(1, num($('x-' + d.id).value) || 60);
   const rate = mode === 4 ? d.d4 : mode === 3 ? d.d3 : d.d2;
   const sid = newKey();
-  const res = await tx('devices/' + d.id + '/session', cur => (cur ? undefined : { sid, dev: d.name, start: now(), mode, rate, fixed, booked: minutes * MIN }));
+  const res = await tx('devices/' + d.id, cur => (!cur || cur.session ? undefined : Object.assign({}, cur, { session: { sid, dev: d.name, start: now(), mode, rate, fixed, booked: minutes * MIN } })));
   if (res && res.committed) UI.panel = null;
   else if (res) notify('الجهاز ده شغال من جهاز تاني دلوقتي');
 }
@@ -351,6 +433,38 @@ function removeOrder(d, oid) {
     delete orders[oid];
     return Object.assign({}, cur, { orders: Object.keys(orders).length ? orders : null });
   });
+}
+async function changeMode(d, mode) {
+  if (!d.s || d.s.ending) return;
+  if (!(d.type === 'PS5' ? [2, 3, 4] : [2, 4]).includes(mode)) return;
+  const rate = mode === 4 ? d.d4 : mode === 3 ? d.d3 : d.d2;
+  const key = newKey();
+  const res = await tx('devices/' + d.id + '/session', cur => {
+    if (!cur || cur.ending) return undefined;
+    if (curSeg(normSession(cur)).mode === mode) return undefined;
+    return Object.assign({}, cur, { changes: Object.assign({}, cur.changes, { [key]: { at: now(), mode, rate } }) });
+  });
+  if (res && !res.committed) notify('الوضع اتغير من جهاز تاني أو الجلسة اتقفلت');
+}
+async function transferSession(fromId, toId) {
+  const res = await tx('devices', cur => {
+    if (!cur || fromId === toId || !cur[fromId] || !cur[toId]) return undefined;
+    const A = cur[fromId], B = cur[toId], sa = A.session, sb = B.session;
+    if (!sa || sa.ending || (sb && sb.ending)) return undefined;
+    const t = now();
+    const move = (x, dest, from) => {
+      const cs = curSeg(normSession(x));
+      const mode = destMode(dest, cs.mode), rate = rateFor(dest, mode);
+      const out = Object.assign({}, x, { dev: String(dest.name || ''), moves: num(x.moves) + 1, trail: (x.trail || String(from || '')) + '|' + String(dest.name || '') });
+      if (mode !== cs.mode || rate !== cs.rate) out.changes = Object.assign({}, x.changes, { [newKey()]: { at: t, mode, rate } });
+      return out;
+    };
+    const next = Object.assign({}, cur);
+    next[toId] = Object.assign({}, B, { session: move(sa, B, A.name) });
+    next[fromId] = Object.assign({}, A, { session: sb ? move(sb, A, B.name) : null });
+    return next;
+  });
+  if (res && !res.committed) notify('الجلسة اتغيرت من جهاز تاني، جرّب تاني');
 }
 function extendSession(d) {
   tx('devices/' + d.id + '/session', cur => {
@@ -406,7 +520,8 @@ async function resetAll() {
   Object.assign(UI, { reset: false, msgs: [], panel: null, del: null, end: null, close: false, err: '' });
   lsDel(KEY_LOGIN);
   try {
-    await update(R(), { devices: null, items: null, expenses: null, history: null, days: null, close: null, 'settings/warn': 5, 'settings/auth': null });
+    await Promise.all(Object.entries(S.push).map(([sid, r]) => applyPush(sid, r, null).catch(() => {})));
+    await update(R(), { devices: null, items: null, expenses: null, history: null, days: null, close: null, push: null, 'settings/warn': 5, 'settings/auth': null, 'settings/push': null });
   } catch (e) { failWrite(e); }
 }
 function addExpense() {
@@ -439,6 +554,105 @@ async function doLogin() {
   if (a && lu.value.trim() === a.user && pass === a.hash) { lsSet(KEY_LOGIN, a.hash); UI.err = ''; }
   else UI.err = 'اسم المستخدم أو كلمة السر غلط';
   render();
+}
+
+/* ===== إشعارات الموبايل (ntfy): بتوصل حتى لو الصفحة مقفولة ===== */
+const PUSH_LEAD = 20000;
+const seqOf = (sid, k, at, m) => sid + '-' + k + '-' + Math.round(at / 1000) + (m ? '-m' + m : '');
+async function ntfyPost(o) {
+  const body = Object.assign({ topic: TOPIC, click: location.origin, icon: location.origin + '/icon.png' }, o);
+  const r = await fetch(NTFY + '/', { method: 'POST', body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('ntfy ' + r.status);
+}
+async function ntfyCancel(seq) {
+  const r = await fetch(NTFY + '/' + TOPIC + '/' + encodeURIComponent(seq), { method: 'DELETE' });
+  if (!r.ok) throw new Error('ntfy ' + r.status);
+}
+const hmText = at => new Date(at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+function msgFor(k, dev, at, sid, mv) {
+  const m = { sequence_id: seqOf(sid, k, at, mv), delay: String(Math.round(at / 1000)) };
+  if (k === 'w') {
+    return Object.assign(m, { title: dev + ' قرب يخلص', message: 'باقي ' + S.settings.warn + ' دقايق، الوقت بيخلص الساعة ' + hmText(at + S.settings.warn * MIN), priority: 4, tags: ['hourglass_flowing_sand'] });
+  }
+  return Object.assign(m, { title: 'انتهى وقت ' + dev, message: 'الوقت خلص الساعة ' + hmText(at) + '، زوّد الوقت أو أنهي الجلسة', priority: 5, tags: ['rotating_light'] });
+}
+function wantedPush() {
+  const out = {};
+  if (!S.settings.push) return out;
+  const t = now();
+  S.devices.forEach(d => {
+    const s = d.s;
+    if (!s || s.ending || !s.fixed) return;
+    const e = s.start + s.booked;
+    if (e > t) out[s.sid] = { w: e - S.settings.warn * MIN, e, dev: d.name, m: s.moves };
+  });
+  return out;
+}
+async function applyPush(sid, old, nw) {
+  const t = now(), tasks = [];
+  for (const k of ['w', 'e']) {
+    const o = old ? old[k] : 0, n = nw ? nw[k] : 0, om = old ? num(old.m) : 0, nm = nw ? num(nw.m) : 0;
+    const same = o === n && om === nm;
+    if (o && !same && o > t) tasks.push(ntfyCancel(seqOf(sid, k, o, om)));
+    if (n && !same && n > t + PUSH_LEAD) tasks.push(ntfyPost(msgFor(k, nw.dev, n, sid, nm)));
+  }
+  await Promise.all(tasks);
+}
+let pushBusy = false, pushAgain = false, pushRetry = 0;
+async function syncPush() {
+  if (!loaded) return;
+  if (pushBusy) { pushAgain = true; return; }
+  if (now() < pushRetry) return;
+  pushBusy = true;
+  try {
+    do {
+      pushAgain = false;
+      const want = wantedPush();
+      for (const sid of new Set([...Object.keys(S.push), ...Object.keys(want)])) {
+        const w = want[sid] || null, cur = S.push[sid] || null;
+        if (w ? cur && cur.w === w.w && cur.e === w.e && cur.m === w.m : !cur) continue;
+        let old = null;
+        const res = await tx('push/' + sid, c => {
+          if (w ? c && num(c.w) === w.w && num(c.e) === w.e && num(c.m) === w.m : !c) return undefined;
+          old = c ? { w: num(c.w), e: num(c.e), m: num(c.m) } : null;
+          return w ? { w: w.w, e: w.e, m: w.m } : null;
+        });
+        if (!res || !res.committed) continue;
+        try { await applyPush(sid, old, w); }
+        catch (e) {
+          pushRetry = now() + 30000;
+          setTimeout(syncPush, 31000);
+          await tx('push/' + sid, () => old);
+          notify('الإشعارات ما اتبعتش، هحاول تاني بعد شوية');
+          break;
+        }
+      }
+    } while (pushAgain && now() >= pushRetry);
+  } finally { pushBusy = false; }
+}
+async function pushTest(delayed) {
+  try {
+    await ntfyPost({ title: 'ABU AL-KHAIR', message: delayed ? 'وصل الإشعار المتأخر ✅' : 'الإشعارات شغالة ✅', priority: 4, tags: ['white_check_mark'], delay: delayed ? '15s' : undefined });
+    notify(delayed ? 'اتجدول، لازم يوصلك بعد 15 ثانية' : 'اتبعت، لازم يوصلك حالاً');
+  } catch (e) { notify('الإشعار ما اتبعتش، اتأكد من النت'); }
+}
+async function pushTestCancel() {
+  const seq = 'test-' + Math.round(now() / 1000);
+  try {
+    await ntfyPost({ title: 'ABU AL-KHAIR', message: 'لو وصلك الإشعار ده يبقى الإلغاء مش شغال', priority: 3, delay: '30s', sequence_id: seq });
+    await ntfyCancel(seq);
+    notify('اتجدول واتلغى. لو وصلك إشعار بعد 30 ثانية قولي');
+  } catch (e) { notify('التجربة فشلت، اتأكد من النت'); }
+}
+function pushCard() {
+  const on = S.settings.push;
+  return `<div class="card"><div class="row"><b>إشعارات الموبايل</b><span class="tag ${on ? 'on' : ''}">${on ? 'شغالة' : 'متوقفة'}</span></div>` +
+    `<div class="mut">إشعار بصوت قبل ما أي جهاز (بمدة محددة) يخلص، وإشعار تاني لما يخلص، حتى لو الصفحة مقفولة</div>` +
+    `<div class="row"><button class="btn ${on ? 'ghost' : 'ok'}" data-a="pushToggle">${on ? 'إيقاف الإشعارات' : 'تشغيل الإشعارات'}</button></div>` +
+    `<div class="mut" style="margin-top:10px">على كل موبايل عايز يستلم: نزّل تطبيق <b>ntfy</b> (مجاني)، وافتحه واضغط + واكتب اسم الموضوع ده:</div>` +
+    `<div class="row"><input id="tpc" readonly value="${TOPIC}" style="direction:ltr"></div>` +
+    `<div class="row"><span class="mut">أو اكتب الاسم يدوي</span></div>` +
+    `<div class="row"><button class="btn ghost" data-a="pushTest">جرّب إشعار دلوقتي</button><button class="btn ghost" data-a="pushTest2">جرّب بعد 15 ثانية</button><button class="btn ghost" data-a="pushTest3">جرّب الإلغاء</button></div></div>`;
 }
 
 /* ===== الصوت والمؤقت والتنبيهات ===== */
@@ -496,6 +710,14 @@ document.addEventListener('click', e => {
     case 'pick': if (d) pickItem(d, b.dataset.k); break;
     case 'rmo': if (d) removeOrder(d, b.dataset.k); break;
     case 'ext': if (d) extendSession(d); break;
+    case 'mode': if (d) changeMode(d, num(b.dataset.m)); break;
+    case 'xferp': UI.xfer = UI.xfer === id ? null : id; break;
+    case 'xferx': UI.xfer = null; break;
+    case 'xfer': UI.xfer = null; transferSession(id, b.dataset.k); break;
+    case 'pushToggle': set(R('settings/push'), !S.settings.push).catch(failWrite); break;
+    case 'pushTest': pushTest(false); break;
+    case 'pushTest2': pushTest(true); break;
+    case 'pushTest3': pushTestCancel(); break;
     case 'end': if (d && d.s && !d.s.ending) { UI.end = id; UI.endAt = now(); UI.endSid = d.s.sid; } break;
     case 'cancelEnd': UI.end = null; break;
     case 'confirm': if (d) finishSession(d); break;
@@ -533,9 +755,11 @@ function onData() {
   S.devices.forEach(d => { if (d.s && UI.panel === d.id) UI.panel = null; });
   if (UI.end && !S.devices.some(d => d.id === UI.end && d.s && d.s.sid === UI.endSid && !d.s.ending)) UI.end = null;
   if (UI.del && !S.devices.some(d => d.id === UI.del)) UI.del = null;
+  if (UI.xfer && !S.devices.some(d => d.id === UI.xfer && d.s && !d.s.ending)) UI.xfer = null;
   S.devices.forEach(d => { if (d.s && d.s.ending) finishEnding(d.id, d.s); });
   if (S.close) finishClose(S.close);
   render();
+  syncPush();
 }
 onValue(ref(db, '.info/connected'), s => { connected = s.val() === true; paintStatus(); if (!loaded) render(); });
 onValue(ref(db, '.info/serverTimeOffset'), s => { offset = Math.round(num(s.val())); });
