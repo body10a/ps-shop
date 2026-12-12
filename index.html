@@ -63,6 +63,11 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .late{color:var(--red)}
 .soon{color:#e0a100}
 .tot{font-size:18px;font-weight:800;margin-top:8px;color:var(--gold2)}
+#endBack{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.62);animation:endFade .18s ease-out both}
+#endBox{width:100%;max-width:420px;max-height:88vh;overflow:auto;overscroll-behavior:contain;margin:0;box-shadow:0 18px 60px rgba(0,0,0,.55);animation:endPop .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes endFade{from{opacity:0}to{opacity:1}}
+@keyframes endPop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#endBack,#endBox{animation:none}}
 </style>
 </head>
 <body>
@@ -70,6 +75,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 <header class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0c" stroke="#d4af37" stroke-width="2"/><path d="M16 24h32c5 0 9 4 10 10l2 10c.7 4-2 7-6 6-3-.3-5-2-7-5l-2-3H19l-2 3c-2 3-4 4.7-7 5-4 1-6.7-2-6-6l2-10c1-6 5-10 10-10z" stroke="#f5f2ea" stroke-width="2" stroke-linejoin="round"/><text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#d4af37">AK</text></svg><div class="bt"><div class="bn">ABU AL-KHAIR</div><div class="bs">Gaming Shop</div><div class="bsub"><span id="conn" class="tag">جاري الاتصال...</span><span class="sub">إدارة أجهزة المحل</span></div></div></header>
 <div id="app"><div class="card mut">جاري التحميل...</div></div>
 </div>
+<div id="modalHost"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, update, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -186,6 +192,7 @@ function render() {
   const keep = captureForm();
   $('app').innerHTML = buildView();
   restoreForm(keep);
+  renderModal();
 }
 function buildView() {
   if (!loaded) {
@@ -218,8 +225,8 @@ function restoreForm(c) {
 }
 const tabBtn = (id, label) => `<button class="tab${UI.tab === id ? ' act' : ''}" data-a="tab" data-id="${id}">${label}</button>`;
 function statsStrip() {
-  const L = S.history, active = S.devices.filter(d => d.s).length;
-  return `<div class="stats"><div class="st"><span>إجمالي اليوم</span><b>${sumBy(L, x => x.tot)} ج</b></div><div class="st"><span>جلسات مقفولة</span><b>${L.length}</b></div><div class="st"><span>شغال دلوقتي</span><b>${active}/${S.devices.length}</b></div></div>`;
+  const from = bizStart(), L = S.history.filter(x => x.t >= from), active = S.devices.filter(d => d.s).length;
+  return `<div class="stats"><div class="st"><span>إيراد اليوم</span><b>${sumBy(L, x => x.tot)} ج</b></div><div class="st"><span>جلسات اليوم</span><b>${L.length}</b></div><div class="st"><span>شغال دلوقتي</span><b>${active}/${S.devices.length}</b></div></div>`;
 }
 function lockHTML() {
   return `<div class="card" style="max-width:420px;margin:0 auto"><div class="row"><b>تسجيل الدخول</b></div>` +
@@ -276,19 +283,14 @@ function todayCard() {
   const P = sumBy(L, x => x.time), O = sumBy(L, x => x.ord);
   const active = S.devices.filter(d => d.s).length;
   let h = `<div class="card"><div class="row"><b>إيراد اليوم</b><span class="tag">${L.length} جلسة</span></div>` +
-    `<div class="mut">من ${fdt(from)} لحد دلوقتي</div>` +
+    `<div class="mut">من ${fdt(from)} لحد دلوقتي، ويتقفل تلقائياً الساعة ${S.settings.dayStart}:00</div>` +
     `<div class="row"><span class="mut">من اللعب</span><b>${P} ج</b></div><div class="row"><span class="mut">من الطلبات</span><b>${O} ج</b></div>` +
     `<div class="tot">الإجمالي ${P + O} جنيه</div>`;
-  if (OLD.length) {
-    const oT = sumBy(OLD, x => x.tot);
-    h += `<div class="card warn" style="margin:12px 0 0"><div class="mut">فيه ${OLD.length} جلسة من قبل بداية اليوم ده لسه ما اتقفلتش، بإجمالي ${oT} ج. دول مش جزء من إيراد النهارده.</div>` +
-      (UI.closeOld ? `<div class="row"><button class="btn bad" data-a="doCloseOld">تأكيد قفل الجلسات القديمة</button><button class="btn ghost" data-a="cancelCloseOld">إلغاء</button></div>` : `<div class="row"><button class="btn" data-a="closeOld">قفل الجلسات القديمة</button></div>`) +
-      `</div>`;
-  }
+  if (OLD.length) h += `<div class="mut">فيه ${OLD.length} جلسة من يوم قبل كده، بتتقفل تلقائياً دلوقتي...</div>`;
   if (active) h += `<div class="mut late">فيه ${active} جهاز شغال، أنهي الجلسات قبل قفل اليوم</div>`;
   if (S.close) h += `<div class="mut">جاري قفل اليوم وحفظه...</div>`;
   else if (UI.close) h += `<div class="row"><button class="btn bad" data-a="doClose">تأكيد قفل اليوم</button><button class="btn ghost" data-a="cancelClose">إلغاء</button></div>`;
-  else h += `<div class="row"><button class="btn" data-a="close" ${active || !L.length ? 'disabled' : ''}>قفل اليوم</button></div>`;
+  else h += `<div class="row"><button class="btn" data-a="close" ${active || !L.length ? 'disabled' : ''}>قفل اليوم دلوقتي</button></div>`;
   L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${x.st ? hm(x.st) + ' – ' : ''}${hm(x.t)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
   return h + `</div>`;
 }
@@ -316,7 +318,7 @@ function accCard() {
   h += `</div>`;
   h += `<div class="card"><div class="row"><b>أيام الشهر</b></div>`;
   cd.slice().reverse().forEach(x => { h += `<div class="row mut"><span>${fdt(x.at)} · ${x.n} جلسة · لعب ${x.play} · طلبات ${x.ord}</span><b>${x.tot} ج</b></div>`; });
-  if (oh.length) h += `<div class="row"><span class="mut">اليوم المفتوح · ${oh.length} جلسة · لعب ${sumBy(oh, x => x.time)} · طلبات ${sumBy(oh, x => x.ord)}</span><b>${sumBy(oh, x => x.time + x.ord)} ج</b></div>`;
+  if (oh.length) h += `<div class="row"><span class="mut">جلسات لسه ما اتقفلتش · ${oh.length} جلسة · لعب ${sumBy(oh, x => x.time)} · طلبات ${sumBy(oh, x => x.ord)}</span><b>${sumBy(oh, x => x.time + x.ord)} ج</b></div>`;
   return h + `</div>`;
 }
 function startPanel(d) {
@@ -364,15 +366,6 @@ function deviceCard(d, t) {
   }
   h += `<span class="tag">${ML(curSeg(s).mode)}</span></div>`;
   if (s.ending) return h + `<div class="mut">جاري حفظ الحساب...</div><div class="tot">الإجمالي ${s.ending.rec.tot} جنيه</div></div>`;
-  if (UI.end === id) {
-    const e = UI.endAt;
-    return h + `<div class="row"><span class="mut">وقت الانتهاء</span><input id="et-${id}" type="time" value="${hm(e)}" style="flex:0 0 130px"></div>` +
-      `<div class="row"><span class="mut">مدة الحساب</span><b>${hms(billedMs(s, e))}</b></div>` +
-      timeLines(s, e) +
-      `<div class="row"><span class="mut">الطلبات (${s.orders.length})</span><b>${ordSum(s)} ج</b></div>` +
-      `<div class="tot">الإجمالي ${totalOf(s, e)} جنيه</div>` +
-      `<div class="row"><button class="btn ok" data-a="confirm" data-id="${id}">تأكيد وحفظ الحساب</button><button class="btn ghost" data-a="cancelEnd" data-id="${id}">رجوع</button></div></div>`;
-  }
   const fx = s.fixed, rem = s.booked - (t - s.start);
   h += `<div class="row"><span class="mut">${fx ? 'متبقي' : 'مدة اللعب'}</span><span class="timer${fx && rem <= 0 ? ' late' : ''}" data-t="${id}">${hms(fx ? Math.max(0, rem) : t - s.start)}</span></div>`;
   if (fx && rem <= 0) h += `<div class="mut late">انتهى الوقت، زوّد الوقت أو أنهي الجلسة</div>`;
@@ -509,12 +502,12 @@ async function finishEnding(devId, s) {
   } catch (e) { failWrite(e); }
   finally { finishing.delete(s.sid); }
 }
-async function closeDay(which) {
+async function closeDay(which, silent) {
   if (S.close) return;
   const old = which === 'old', from = bizStart();
   if (!old && S.devices.some(d => d.s)) return notify('فيه جهاز شغال، أنهي الجلسات الأول');
   const pick = S.history.filter(x => (old ? x.t < from : x.t >= from));
-  if (!pick.length) return notify(old ? 'مفيش جلسات قديمة لسه ما اتقفلتش' : 'مفيش جلسات مقفولة لليوم');
+  if (!pick.length) return silent ? undefined : notify(old ? 'مفيش جلسات قديمة' : 'مفيش جلسات مقفولة لليوم');
   const sum = { at: now(), n: pick.length, play: sumBy(pick, x => x.time), ord: sumBy(pick, x => x.ord), oc: sumBy(pick, x => x.oc) };
   sum.tot = sum.play + sum.ord;
   if (old) { sum.from = Math.min(...pick.map(x => x.t)); sum.at = Math.max(...pick.map(x => x.t)); }
@@ -522,7 +515,7 @@ async function closeDay(which) {
   pick.forEach(x => { keys[x.id] = true; });
   const id = newKey();
   const res = await tx('close', cur => (cur ? undefined : { id, at: sum.at, keys, sum }));
-  if (res && !res.committed) notify('اليوم بيتقفل من جهاز تاني دلوقتي');
+  if (res && !res.committed && !silent) notify('اليوم بيتقفل من جهاز تاني دلوقتي');
 }
 let closingNow = null;
 async function finishClose(c) {
@@ -682,6 +675,9 @@ function beep() {
   try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {}
 }
 function tick() {
+  const f0 = bizStart();
+  if (f0 !== lastFrom) { lastFrom = f0; if (loaded) render(); }
+  autoClose();
   const t = now(), wm = S.settings.warn * MIN;
   let fire = false;
   S.devices.forEach(d => {
@@ -701,8 +697,39 @@ function tick() {
   if (fire) { if (UI.msgs.length > 10) UI.msgs.splice(0, UI.msgs.length - 10); beep(); render(); }
 }
 
+/* ===== نافذة إنهاء الجلسة (في نص الشاشة) + قفل اليوم التلقائي ===== */
+function endModalHTML(d) {
+  const s = d.s, id = d.id, e = UI.endAt;
+  return `<div id="endBack"><div id="endBox" class="card">` +
+    `<div class="row"><b>إنهاء الجلسة · ${esc(d.name)}</b><span class="tag">${ML(curSeg(s).mode)}</span></div>` +
+    `<div class="row"><span class="mut">وقت الانتهاء</span><input id="et-${id}" type="time" value="${hm(e)}" style="flex:0 0 130px"></div>` +
+    `<div class="row"><span class="mut">مدة الحساب</span><b>${hms(billedMs(s, e))}</b></div>` +
+    timeLines(s, e) +
+    `<div class="row"><span class="mut">الطلبات (${s.orders.length})</span><b>${ordSum(s)} ج</b></div>` +
+    `<div class="tot">الإجمالي ${totalOf(s, e)} جنيه</div>` +
+    `<div class="row"><button class="btn ok" data-a="confirm" data-id="${id}">تأكيد وحفظ الحساب</button><button class="btn ghost" data-a="cancelEnd" data-id="${id}">رجوع</button></div>` +
+    `</div></div>`;
+}
+function renderModal() {
+  const host = $('modalHost');
+  if (!host) return;
+  const d = UI.end ? S.devices.find(x => x.id === UI.end && x.s && !x.s.ending && x.s.sid === UI.endSid) : null;
+  if (!d) { if (host.innerHTML) host.innerHTML = ''; return; }
+  host.innerHTML = endModalHTML(d);
+}
+let autoAt = 0, lastFrom = null;
+function autoClose() {
+  if (!loaded || S.close) return;
+  const from = bizStart();
+  if (!S.history.some(x => x.t < from)) return;
+  if (now() - autoAt < 15000) return;
+  autoAt = now();
+  closeDay('old', true);
+}
+
 /* ===== الأحداث ===== */
 document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'endBack') { UI.end = null; renderModal(); return; }
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const a = b.dataset.a, id = b.dataset.id;
@@ -724,9 +751,6 @@ document.addEventListener('click', e => {
     case 'close': UI.close = true; break;
     case 'cancelClose': UI.close = false; break;
     case 'doClose': UI.close = false; closeDay('today'); break;
-    case 'closeOld': UI.closeOld = true; break;
-    case 'cancelCloseOld': UI.closeOld = false; break;
-    case 'doCloseOld': UI.closeOld = false; closeDay('old'); break;
     case 'panel': if (d && !d.s) UI.panel = UI.panel === id ? null : id; UI.del = null; break;
     case 'start': if (d) startSession(d); break;
     case 'addo': if (d) addOrder(d); break;
@@ -746,6 +770,7 @@ document.addEventListener('click', e => {
     case 'confirm': if (d) finishSession(d); break;
     default: return;
   }
+  if (a === 'end' || a === 'cancelEnd') return renderModal();
   render();
 });
 document.addEventListener('change', e => {
@@ -793,6 +818,7 @@ function onData() {
   if (UI.xfer && !S.devices.some(d => d.id === UI.xfer && d.s && !d.s.ending)) UI.xfer = null;
   S.devices.forEach(d => { if (d.s && d.s.ending) finishEnding(d.id, d.s); });
   if (S.close) finishClose(S.close);
+  autoClose();
   render();
   syncPush();
 }
