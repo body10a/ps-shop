@@ -217,6 +217,7 @@ function restoreForm(c) {
   for (const id in c.vals) { const el = $(id); if (el && el.value !== c.vals[id]) el.value = c.vals[id]; }
   const tp = $('tp'), r3 = $('r3'), r3l = $('r3l');
   if (tp && r3 && r3l) r3.hidden = r3l.hidden = tp.value !== 'PS5';
+  document.querySelectorAll('select[id^="k-"]').forEach(k => { const d = k.id.slice(2), on = k.value === 'fixed', f = $('fx-' + d), p = $('pv-' + d); if (f) f.hidden = !on; if (p) p.hidden = !on; if (on) panelPreview(d); });
   if (c.focus) {
     const el = $(c.focus.id);
     if (el) { el.focus(); try { if (c.focus.pos != null) el.setSelectionRange(c.focus.pos, c.focus.pos); } catch (e) {} }
@@ -325,7 +326,9 @@ function startPanel(d) {
   const id = d.id;
   return `<div class="row"><select id="m-${id}"><option value="2">ثنائي (2 لاعبين)</option>${d.type === 'PS5' ? '<option value="3">ثلاثي (3 لاعبين)</option>' : ''}<option value="4">رباعي (4 لاعبين)</option></select>` +
     `<select id="k-${id}"><option value="open">وقت مفتوح</option><option value="fixed">مدة محددة</option></select></div>` +
-    `<div class="row"><input id="x-${id}" type="number" inputmode="numeric" value="60" placeholder="المدة بالدقايق"><button class="btn" data-a="start" data-id="${id}">ابدأ</button><button class="btn ghost" data-a="panel" data-id="${id}">إلغاء</button></div>`;
+    `<div class="row" id="fx-${id}" hidden><select id="b-${id}" style="flex:0 0 170px"><option value="min">بالدقايق</option><option value="money">بالفلوس (هيقعد بكام)</option></select><input id="x-${id}" type="number" inputmode="numeric" value="60" placeholder="المدة بالدقايق"></div>` +
+    `<div class="mut" id="pv-${id}" hidden></div>` +
+    `<div class="row"><button class="btn" data-a="start" data-id="${id}">ابدأ</button><button class="btn ghost" data-a="panel" data-id="${id}">إلغاء</button></div>`;
 }
 const qtyRow = id => `<div class="row"><span class="mut">الكمية</span><input id="q-${id}" type="number" inputmode="numeric" min="1" value="1" style="flex:0 0 90px"></div>`;
 function itemChips(id) {
@@ -409,8 +412,17 @@ async function startSession(d) {
   unlock();
   const mode = num($('m-' + d.id).value) || 2;
   const fixed = $('k-' + d.id).value === 'fixed';
-  const minutes = Math.max(1, num($('x-' + d.id).value) || 60);
   const rate = mode === 4 ? d.d4 : mode === 3 ? d.d3 : d.d2;
+  const byMoney = fixed && !!$('b-' + d.id) && $('b-' + d.id).value === 'money';
+  let minutes;
+  if (byMoney) {
+    const amt = num($('x-' + d.id).value);
+    if (!(amt > 0)) return notify('اكتب المبلغ اللي هيدفعه');
+    if (!(rate > 0)) return notify('سعر الساعة للوضع ده مش متسجل، ضيفه من الإعدادات');
+    minutes = Math.max(1, Math.round(amt * 60 / rate));
+  } else {
+    minutes = Math.max(1, num($('x-' + d.id).value) || 60);
+  }
   const sid = newKey();
   const res = await tx('devices/' + d.id, cur => (!cur || cur.session ? undefined : Object.assign({}, cur, { session: { sid, dev: d.name, start: now(), mode, rate, fixed, booked: minutes * MIN } })));
   if (res && res.committed) UI.panel = null;
@@ -726,6 +738,37 @@ function autoClose() {
   autoAt = now();
   closeDay('old', true);
 }
+
+/* ===== معاينة بدء الجلسة: بالدقايق أو بالفلوس ===== */
+const fmtDur = m => { const h = Math.floor(m / 60), r = m % 60; return h && r ? h + ' ساعة و' + r + ' دقيقة' : h ? h + ' ساعة' : r + ' دقيقة'; };
+function panelPreview(id) {
+  const p = $('pv-' + id), dev = S.devices.find(x => x.id === id), mEl = $('m-' + id), bEl = $('b-' + id), xEl = $('x-' + id);
+  if (!p || p.hidden || !dev || !mEl || !bEl || !xEl) return;
+  const mode = num(mEl.value) || 2;
+  const rate = mode === 4 ? dev.d4 : mode === 3 ? dev.d3 : dev.d2;
+  const money = bEl.value === 'money', v = num(xEl.value);
+  if (money && !(v > 0)) { p.textContent = 'اكتب المبلغ اللي هيدفعه'; return; }
+  if (money && !(rate > 0)) { p.textContent = 'سعر الساعة للوضع ده مش متسجل، ضيفه من الإعدادات'; return; }
+  const minutes = Math.max(1, money ? Math.round(v * 60 / rate) : (v || 60));
+  p.textContent = '= ' + fmtDur(minutes) + ' · هتخلص حوالي الساعة ' + hm(now() + minutes * MIN) + (money ? ' · بمبلغ ' + v + ' ج' : ' · الحساب حوالي ' + Math.round(rate * minutes / 60) + ' ج');
+}
+document.addEventListener('change', e => {
+  const t = e.target, id = t && t.id ? t.id : '';
+  if (id.indexOf('k-') === 0) {
+    const d = id.slice(2), on = t.value === 'fixed', f = $('fx-' + d), p = $('pv-' + d);
+    if (f) f.hidden = !on;
+    if (p) p.hidden = !on;
+    panelPreview(d);
+  } else if (id.indexOf('b-') === 0) {
+    const d = id.slice(2), money = t.value === 'money', x = $('x-' + d);
+    if (x) { x.value = money ? '' : '60'; x.placeholder = money ? 'المبلغ اللي هيدفعه بالجنيه' : 'المدة بالدقايق'; }
+    panelPreview(d);
+  } else if (id.indexOf('m-') === 0) panelPreview(id.slice(2));
+});
+document.addEventListener('input', e => {
+  const id = e.target && e.target.id ? e.target.id : '';
+  if (id.indexOf('x-') === 0) panelPreview(id.slice(2));
+});
 
 /* ===== الأحداث ===== */
 document.addEventListener('click', e => {
