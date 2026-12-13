@@ -68,11 +68,21 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 @keyframes endFade{from{opacity:0}to{opacity:1}}
 @keyframes endPop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#endBack,#endBox{animation:none}}
+.day{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+.day .dtxt{min-width:0;flex:1}
+.day .amt{white-space:nowrap;color:var(--gold2)}
+.seg{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;border:1px solid var(--line);margin:0 0 12px}
+.seg.full{grid-column:1/-1}
+.brand{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.logo{width:96px;height:96px;border-radius:20px;display:block;box-shadow:0 0 0 1px #3b3520,0 10px 30px rgba(212,175,55,.14)}
+.bsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:0}
+.bsub .sub{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0c" stroke="#d4af37" stroke-width="2"/><path d="M16 24h32c5 0 9 4 10 10l2 10c.7 4-2 7-6 6-3-.3-5-2-7-5l-2-3H19l-2 3c-2 3-4 4.7-7 5-4 1-6.7-2-6-6l2-10c1-6 5-10 10-10z" stroke="#f5f2ea" stroke-width="2" stroke-linejoin="round"/><text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#d4af37">AK</text></svg><div class="bt"><div class="bn">ABU AL-KHAIR</div><div class="bs">Gaming Shop</div><div class="bsub"><span id="conn" class="tag">جاري الاتصال...</span><span class="sub">إدارة أجهزة المحل</span></div></div></header>
+<header class="brand"><img class="logo" src="/icon.png" alt="ABU AL-KHAIR Gaming Shop" width="96" height="96"><div class="bsub"><span id="conn" class="tag">جاري الاتصال...</span><span class="sub">إدارة أجهزة المحل</span></div></header>
 <div id="app"><div class="card mut">جاري التحميل...</div></div>
 </div>
 <div id="modalHost"></div>
@@ -184,7 +194,7 @@ function fromVal(v) {
 }
 
 let S = fromVal(null);
-const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set(), xfer: null, closeOld: false };
+const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set(), xfer: null, closeOld: false, page: null, sub: 'devices' };
 let loaded = false, loadErr = '', connected = null, AC = null;
 
 /* ===== الواجهة ===== */
@@ -202,9 +212,9 @@ function buildView() {
   if (!loggedIn()) return lockHTML();
   const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
   const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</nav>`;
-  const body = UI.tab === 'set' ? addDeviceCard() + devRatesCards() + itemsCard() + pushCard() + warnCard() + dayStartCard() + authCard() + resetCard()
+  const body = UI.page === 'days' ? daysPage() : UI.tab === 'set' ? settingsBody()
     : UI.tab === 'acc' ? accCard() : mainBody();
-  return tabs + msgs + (UI.tab === 'main' ? statsStrip() : '') + `<div class="grid">${body}</div>`;
+  return tabs + msgs + (UI.tab === 'main' && !UI.page ? statsStrip() : '') + `<div class="grid">${body}</div>`;
 }
 function captureForm() {
   const host = $('app'), vals = {};
@@ -295,9 +305,27 @@ function todayCard() {
   L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${x.st ? hm(x.st) + ' – ' : ''}${hm(x.t)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
   return h + `</div>`;
 }
+const DAY_MS = 24 * HOUR;
+function recentDays() { const cut = now() - 30 * DAY_MS; return S.days.filter(x => x.at >= cut).slice().reverse(); }
+function dayRow(x) {
+  const when = (x.from ? fdt(x.from) + ' ← ' : '') + fdt(x.at);
+  return `<div class="day"><div class="dtxt"><b>${when}</b><div class="mut">${x.n} جلسة · لعب ${x.play} ج · طلبات ${x.ord} ج</div></div><b class="amt">${x.tot} ج</b></div>`;
+}
 function daysCard() {
-  let h = `<div class="card"><div class="row"><b>الأيام المقفولة</b><span class="tag">${S.days.length} يوم</span></div>`;
-  S.days.slice().reverse().slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${x.from ? fdt(x.from) + ' ← ' : ''}${fdt(x.at)} · ${x.n} جلسة · لعب ${x.play} ج · طلبات ${x.ord} ج</span><b>${x.tot} ج</b></div>`; });
+  const month = recentDays(), more = month.length - 3;
+  let h = `<div class="card"><div class="row"><b>الأيام المقفولة</b><span class="tag">${month.length} يوم · آخر شهر</span></div>`;
+  if (!month.length) h += `<div class="mut">مفيش أيام مقفولة في آخر شهر</div>`;
+  month.slice(0, 3).forEach(x => { h += dayRow(x); });
+  if (more > 0) h += `<div class="row"><button class="btn ghost" data-a="daysMore">عرض المزيد (${more})</button></div>`;
+  return h + `</div>`;
+}
+function daysPage() {
+  const rest = recentDays().slice(3);
+  let h = `<div class="card full"><div class="row"><button class="btn ghost" data-a="daysBack">رجوع للرئيسي</button><b>الأيام المقفولة</b></div>` +
+    `<div class="mut">الباقي من آخر شهر (${rest.length} يوم). الأيام الأقدم من شهر بتفضل محفوظة، وتقدر تشوفها من المحاسبة باختيار الشهر.</div></div>`;
+  h += `<div class="card full">`;
+  if (!rest.length) h += `<div class="mut">مفيش أيام تانية في آخر شهر</div>`;
+  rest.forEach(x => { h += dayRow(x); });
   return h + `</div>`;
 }
 function accCard() {
@@ -770,6 +798,16 @@ document.addEventListener('input', e => {
   if (id.indexOf('x-') === 0) panelPreview(id.slice(2));
 });
 
+/* ===== الإعدادات: الأجهزة / الأصناف / عام ===== */
+function subBtn(id, label) { return `<button class="tab${(UI.sub || 'devices') === id ? ' act' : ''}" data-a="sub" data-id="${id}">${label}</button>`; }
+function settingsBody() {
+  const sub = UI.sub || 'devices';
+  const nav = `<div class="seg full">${subBtn('devices', 'الأجهزة')}${subBtn('items', 'الأصناف')}${subBtn('general', 'عام')}</div>`;
+  if (sub === 'items') return nav + itemsCard();
+  if (sub === 'general') return nav + pushCard() + warnCard() + dayStartCard() + authCard() + resetCard();
+  return nav + addDeviceCard() + devRatesCards();
+}
+
 /* ===== الأحداث ===== */
 document.addEventListener('click', e => {
   if (e.target && e.target.id === 'endBack') { UI.end = null; renderModal(); return; }
@@ -778,7 +816,10 @@ document.addEventListener('click', e => {
   const a = b.dataset.a, id = b.dataset.id;
   const d = S.devices.find(x => x.id === id);
   switch (a) {
-    case 'tab': UI.tab = id; UI.err = ''; UI.reset = false; break;
+    case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; break;
+    case 'sub': UI.sub = id; break;
+    case 'daysMore': UI.page = 'days'; break;
+    case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
     case 'login': doLogin(); return;
     case 'saveAuth': saveAuth(); return;
