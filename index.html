@@ -59,10 +59,10 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .tag{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--card2);color:var(--gold2);border:1px solid var(--line)}
 .tag.on{background:var(--ok);color:#fff;border-color:transparent}
 .tag.off{background:var(--bad);color:#fff;border-color:transparent}
-.timer{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;color:var(--gold2)}
+.timer{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;color:var(--t-fg)}
 .late{color:var(--red)}
 .soon{color:#e0a100}
-.tot{font-size:18px;font-weight:800;margin-top:8px;color:var(--gold2)}
+.tot{font-size:18px;font-weight:800;margin-top:8px;color:var(--m-fg)}
 #endBack{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.62);animation:endFade .18s ease-out both}
 #endBox{width:100%;max-width:420px;max-height:88vh;overflow:auto;overscroll-behavior:contain;margin:0;box-shadow:0 18px 60px rgba(0,0,0,.55);animation:endPop .26s cubic-bezier(.2,.8,.2,1) both}
 @keyframes endFade{from{opacity:0}to{opacity:1}}
@@ -79,6 +79,29 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .bsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:0}
 .bsub .sub{font-size:13px;color:var(--mut)}
 .tag.amber{background:#3a2e0c;color:#f0d27a;border-color:#6b5a1d}
+:root{--t-fg:#8cc4ff;--t-bg:rgba(77,163,255,.15);--t-bd:rgba(77,163,255,.6);--i-fg:#ffbc7a;--i-bg:rgba(255,159,67,.15);--i-bd:rgba(255,159,67,.6);--m-fg:#7de8ad;--m-bg:rgba(47,191,107,.17);--m-bd:rgba(47,191,107,.65);--p-fg:#ffd978;--p-bg:rgba(245,176,65,.17);--p-bd:rgba(245,176,65,.65);--x-fg:#d7b9ff;--x-bg:rgba(166,107,255,.17);--x-bd:rgba(166,107,255,.65)}
+.bt-time,.bt-item,.bt-money,.bt-pay,.bt-move{border-radius:999px;font-weight:700}
+.bt-time{background:var(--t-bg);color:var(--t-fg);border:1px solid var(--t-bd)}
+.bt-item{background:var(--i-bg);color:var(--i-fg);border:1px solid var(--i-bd)}
+.bt-money{background:var(--m-bg);color:var(--m-fg);border:1px solid var(--m-bd)}
+.bt-pay{background:var(--p-bg);color:var(--p-fg);border:1px solid var(--p-bd)}
+.bt-move{background:var(--x-bg);color:var(--x-fg);border:1px solid var(--x-bd)}
+.tg-time{background:var(--t-bg);color:var(--t-fg);border:1px solid var(--t-bd)}
+.tm{color:var(--t-fg)}
+.ci{color:var(--i-fg)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:0 2px 8px;border-bottom:1px solid var(--line)}
+.sec b{font-size:15px;color:var(--gold2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.tile span{display:block;font-size:12px;color:var(--mut)}
+.tile b{display:block;font-size:18px;color:var(--gold2);margin-top:2px}
+.tile.big{grid-column:1/-1;border-color:#4a4222;background:linear-gradient(180deg,#1f1b0e,var(--card))}
+.tile.big b{font-size:24px;color:var(--m-fg)}
+.msgbox{padding:10px 12px}
+.msgline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.msgline span{min-width:0;flex:1}
+.logo{width:72px;height:72px;border-radius:16px}
+.brand{padding:4px 0 10px;gap:8px}
 </style>
 </head>
 <body>
@@ -211,7 +234,7 @@ function buildView() {
     return `<div class="card mut">${connected === false ? 'مفيش اتصال بقاعدة البيانات. اتأكد إن النت شغال، والـ Rules اتنشرت' : 'جاري التحميل...'}</div>`;
   }
   if (!loggedIn()) return lockHTML();
-  const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
+  const msgs = UI.msgs.length ? `<div class="card warn full msgbox"><div class="row"><b>تنبيهات (${UI.msgs.length})</b><button class="btn ghost" data-a="msgclear">مسح الكل</button></div>` + UI.msgs.map((m, i) => ({ m, i })).reverse().map(({ m, i }) => `<div class="msgline"><span>${esc(m)}</span><button class="btn ghost" style="padding:2px 9px" data-a="msgx" data-i="${i}">×</button></div>`).join('') + `</div>` : '';
   const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</nav>`;
   const body = UI.page === 'days' ? daysPage() : UI.tab === 'set' ? settingsBody()
     : UI.tab === 'acc' ? accCard() : mainBody();
@@ -283,8 +306,10 @@ function resetCard() {
     `<div class="row"><button class="btn ${UI.reset ? 'bad' : 'ghost'}" data-a="reset">${UI.reset ? 'تأكيد إعادة التعيين' : 'إعادة تعيين كل حاجة'}</button>${UI.reset ? '<button class="btn ghost" data-a="cancelReset">إلغاء</button>' : ''}</div></div>`;
 }
 function mainBody() {
-  let h = S.devices.map(d => deviceCard(d, now())).join('');
-  if (!S.devices.length) h += `<div class="card mut full" style="text-align:center">لسه مفيش أجهزة، ضيفها من تاب الإعدادات</div>`;
+  const t = now(), running = S.devices.filter(d => d.s), free = S.devices.filter(d => !d.s);
+  let h = `<div class="sec full"><b>الأجهزة</b><span class="mut">شغال ${running.length} من ${S.devices.length}</span></div>`;
+  if (!S.devices.length) h += `<div class="card mut full" style="text-align:center">لسه مفيش أجهزة، ضيفها من الإعدادات ← الأجهزة</div>`;
+  h += running.concat(free).map(d => deviceCard(d, t)).join('');
   return h + todayCard() + daysCard();
 }
 
@@ -342,15 +367,15 @@ function accCard() {
   const ord = sumBy(cd, x => x.ord) + sumBy(oh, x => x.ord);
   const cost = sumBy(cd, x => x.oc) + sumBy(oh, x => x.oc);
   const exSum = sumBy(ex, x => x.amt);
-  const rev = play + ord;
-  let h = `<div class="card"><div class="row"><b>الملخص</b><input type="month" id="mo" value="${mo}" style="flex:0 0 160px"></div>` +
-    `<div class="row"><span class="mut">إيراد اللعب</span><b>${play} ج</b></div><div class="row"><span class="mut">إيراد الطلبات</span><b>${ord} ج</b></div>` +
-    `<div class="row"><span class="mut">تكلفة الأصناف</span><b>${cost} ج</b></div><div class="row"><span class="mut">المصروفات</span><b>${exSum} ج</b></div>` +
-    `<div class="tot">صافي الربح ${rev - cost - exSum} جنيه</div><div class="mut">إجمالي الإيراد ${rev} جنيه · عدد الأيام المقفولة ${cd.length}</div></div>`;
-  h += `<div class="card"><div class="row"><b>المصروفات</b></div><div class="row"><input id="xn" placeholder="اسم المصروف"><input id="xa" type="number" inputmode="decimal" placeholder="المبلغ" style="flex:0 0 100px"><button class="btn ok" data-a="addx">إضافة</button></div>`;
+  const rev = play + ord, net = rev - cost - exSum;
+  let h = `<div class="sec full"><b>الملخص</b><input type="month" id="mo" value="${mo}" style="flex:0 0 190px"></div>` +
+    `<div class="tiles full"><div class="tile"><span>إيراد اللعب</span><b>${play} ج</b></div><div class="tile"><span>إيراد الطلبات</span><b>${ord} ج</b></div>` +
+    `<div class="tile"><span>تكلفة الأصناف</span><b>${cost} ج</b></div><div class="tile"><span>المصروفات</span><b>${exSum} ج</b></div>` +
+    `<div class="tile big"><span>صافي الربح</span><b>${net} جنيه</b><span>إجمالي الإيراد ${rev} جنيه · ${cd.length} يوم مقفول</span></div></div>`;
+  h += `<div class="card"><div class="row"><b>المصروفات</b><span class="mut">${ex.length} مصروف</span></div><div class="row"><input id="xn" placeholder="اسم المصروف"><input id="xa" type="number" inputmode="decimal" placeholder="المبلغ" style="flex:0 0 100px"><button class="btn ok" data-a="addx">إضافة</button></div>`;
   ex.slice().reverse().forEach(x => { h += `<div class="row mut"><span>${esc(x.name)} · ${fdt(x.t)}</span><span>${x.amt} ج <button class="btn ghost" style="padding:2px 9px" data-a="delx" data-id="${x.id}">×</button></span></div>`; });
   h += `</div>`;
-  h += `<div class="card"><div class="row"><b>أيام الشهر</b></div>`;
+  h += `<div class="card"><div class="row"><b>أيام الشهر</b><span class="mut">${cd.length} يوم</span></div>`;
   cd.slice().reverse().forEach(x => { h += `<div class="row mut"><span>${fdt(x.at)} · ${x.n} جلسة · لعب ${x.play} · طلبات ${x.ord}</span><b>${x.tot} ج</b></div>`; });
   if (oh.length) h += `<div class="row"><span class="mut">جلسات لسه ما اتقفلتش · ${oh.length} جلسة · لعب ${sumBy(oh, x => x.time)} · طلبات ${sumBy(oh, x => x.ord)}</span><b>${sumBy(oh, x => x.time + x.ord)} ج</b></div>`;
   return h + `</div>`;
@@ -364,10 +389,10 @@ function startPanel(d) {
     `<div class="mut" id="pv-${id}" hidden></div>` +
     `<div class="row"><button class="btn" data-a="start" data-id="${id}">ابدأ</button><button class="btn ghost" data-a="panel" data-id="${id}">إلغاء</button></div>`;
 }
-const qtyRow = id => `<div class="row"><span class="mut">الكمية</span><input id="q-${id}" type="number" inputmode="numeric" min="1" value="1" style="flex:0 0 90px"></div>`;
+const qtyRow = id => `<div class="row"><span class="mut ci">الكمية</span><input id="q-${id}" type="number" inputmode="numeric" min="1" value="1" style="flex:0 0 90px"></div>`;
 function itemChips(id) {
   if (!S.items.length) return `<div class="mut">ضيف أصناف من الإعدادات عشان تظهر هنا</div>`;
-  return `<div class="row">${S.items.map(it => `<button class="btn ghost" data-a="pick" data-id="${id}" data-k="${it.id}">${esc(it.name)} · ${it.price} ج</button>`).join('')}</div>`;
+  return `<div class="row">${S.items.map(it => `<button class="btn bt-item" data-a="pick" data-id="${id}" data-k="${it.id}">${esc(it.name)} · ${it.price} ج</button>`).join('')}</div>`;
 }
 const destMode = (dev, mode) => ((dev.type === 'PS5' ? [2, 3, 4] : [2, 4]).includes(mode) ? mode : 4);
 const rateFor = (dev, mode) => num(mode === 4 ? dev.d4 : mode === 3 ? dev.d3 : dev.d2);
@@ -375,13 +400,13 @@ function xferBlock(d) {
   const s = d.s, id = d.id;
   const targets = S.devices.filter(e => e.id !== id && !(e.s && e.s.ending));
   if (!targets.length) return '';
-  if (UI.xfer !== id) return `<div class="row"><button class="btn ghost" data-a="xferp" data-id="${id}">نقل / تبديل لجهاز تاني</button></div>`;
+  if (UI.xfer !== id) return `<div class="row"><button class="btn bt-move" data-a="xferp" data-id="${id}">نقل / تبديل لجهاز تاني</button></div>`;
   let h = `<div class="card2"><div class="row"><b>اختار الجهاز</b><button class="btn ghost" data-a="xferx">إلغاء</button></div>`;
   targets.forEach(e => {
     const m1 = destMode(e, curSeg(s).mode);
     let line = `جلستك هتتحسب ${ML(m1)} ${rateFor(e, m1)} ج/ساعة`;
     if (e.s) { const m2 = destMode(d, curSeg(e.s).mode); line += ` · جلسته ${ML(m2)} ${rateFor(d, m2)} ج/ساعة`; }
-    h += `<div class="row"><button class="btn${e.s ? ' ghost' : ''}" style="flex:1" data-a="xfer" data-id="${id}" data-k="${e.id}">${e.s ? 'تبديل مع' : 'نقل إلى'} ${esc(e.name)}</button></div><div class="mut">${line}</div>`;
+    h += `<div class="row"><button class="btn bt-move" style="flex:1" data-a="xfer" data-id="${id}" data-k="${e.id}">${e.s ? 'تبديل مع' : 'نقل إلى'} ${esc(e.name)}</button></div><div class="mut">${line}</div>`;
   });
   return h + `<div class="mut" style="margin-top:6px">الوقت والطلبات بتتنقل مع الجلسة، والسعر بيتغير من اللحظة دي بس.</div></div>`;
 }
@@ -401,21 +426,21 @@ function deviceCard(d, t) {
     h += UI.panel === id ? startPanel(d) : `<div class="row"><button class="btn" data-a="panel" data-id="${id}">بدء جلسة</button></div>`;
     return h + `</div>`;
   }
-  h += `<span class="tag">${ML(curSeg(s).mode)}</span><span class="tag ${s.paid ? 'on' : 'amber'}">${s.paid ? 'مدفوع' : 'لسه ما دفعش'}</span></div>`;
+  h += `<span class="tag tg-time">${ML(curSeg(s).mode)}</span><span class="tag ${s.paid ? 'on' : 'amber'}">${s.paid ? 'مدفوع' : 'لسه ما دفعش'}</span></div>`;
   if (s.ending) return h + `<div class="mut">جاري حفظ الحساب...</div><div class="tot">الإجمالي ${s.ending.rec.tot} جنيه</div></div>`;
   const fx = s.fixed, rem = s.booked - (t - s.start);
   h += `<div class="row"><span class="mut">${fx ? 'متبقي' : 'مدة اللعب'}</span><span class="timer${fx && rem <= 0 ? ' late' : ''}" data-t="${id}">${hms(fx ? Math.max(0, rem) : t - s.start)}</span></div>`;
   if (fx && rem <= 0) h += `<div class="mut late">انتهى الوقت، زوّد الوقت أو أنهي الجلسة</div>`;
   if (!fx && t - s.start >= 4 * HOUR) h += `<div class="mut late">شغالة من ${hm(s.start)} (${Math.floor((t - s.start) / HOUR)} ساعة)، اتأكد إنها مش منسية</div>`;
-  h += `<div class="mut">سعر الساعة ${curSeg(s).rate} ج</div><div class="tot">الإجمالي <span data-m="tot-${id}">${totalOf(s, t)}</span> جنيه <span class="mut">(الوقت <span data-m="tc-${id}">${timeCost(s, t)}</span> + الطلبات ${ordSum(s)})</span></div>`;
-  s.orders.forEach(o => { h += `<div class="row mut"><span>${esc(o.n)}${o.q > 1 ? ` × ${o.q}` : ''}</span><span>${o.p * o.q} ج <button class="btn ghost" style="padding:2px 9px" data-a="rmo" data-id="${id}" data-k="${o.id}">×</button></span></div>`; });
+  h += `<div class="mut tm">سعر الساعة ${curSeg(s).rate} ج</div><div class="tot">الإجمالي <span data-m="tot-${id}">${totalOf(s, t)}</span> جنيه <span class="mut">(الوقت <span data-m="tc-${id}">${timeCost(s, t)}</span> + الطلبات ${ordSum(s)})</span></div>`;
+  s.orders.forEach(o => { h += `<div class="row mut"><span class="ci">${esc(o.n)}${o.q > 1 ? ` × ${o.q}` : ''}</span><span>${o.p * o.q} ج <button class="btn ghost" style="padding:2px 9px" data-a="rmo" data-id="${id}" data-k="${o.id}">×</button></span></div>`; });
   h += qtyRow(id) + itemChips(id);
-  h += `<div class="row"><input id="on-${id}" placeholder="الصنف (اختياري)"><input id="op-${id}" type="number" inputmode="decimal" placeholder="السعر" style="flex:0 0 90px"><input id="oc-${id}" type="number" inputmode="decimal" placeholder="تكلفة" style="flex:0 0 90px"><button class="btn ok" data-a="addo" data-id="${id}">إضافة</button></div>`;
+  h += `<div class="row"><input id="on-${id}" placeholder="الصنف (اختياري)"><input id="op-${id}" type="number" inputmode="decimal" placeholder="السعر" style="flex:0 0 90px"><input id="oc-${id}" type="number" inputmode="decimal" placeholder="تكلفة" style="flex:0 0 90px"><button class="btn bt-item" data-a="addo" data-id="${id}">إضافة</button></div>`;
   h += xferBlock(d);
   const others = (d.type === 'PS5' ? [2, 3, 4] : [2, 4]).filter(m => m !== curSeg(s).mode);
-  h += `<div class="row">${others.map(m => `<button class="btn ghost" style="flex:1;min-width:150px" data-a="mode" data-id="${id}" data-m="${m}">حوّل لـ ${ML(m)} (${m === 4 ? d.d4 : m === 3 ? d.d3 : d.d2} ج/ساعة)</button>`).join('')}</div>`;
-  h += `<div class="row"><button class="btn ghost" data-a="paidToggle" data-id="${id}">${s.paid ? '↺ مش مدفوع' : '✓ اتدفع'}</button></div>`;
-  h += `<div class="row">${fx ? `<button class="btn ghost" data-a="ext" data-id="${id}">تمديد 30 دقيقة</button>` : '<span></span>'}<button class="btn bad" data-a="end" data-id="${id}">إنهاء الجلسة</button></div>`;
+  h += `<div class="row">${others.map(m => `<button class="btn bt-time" style="flex:1;min-width:150px" data-a="mode" data-id="${id}" data-m="${m}">حوّل لـ ${ML(m)} (${m === 4 ? d.d4 : m === 3 ? d.d3 : d.d2} ج/ساعة)</button>`).join('')}</div>`;
+  h += `<div class="row"><button class="btn ${s.paid ? 'bt-money' : 'bt-pay'}" data-a="paidToggle" data-id="${id}">${s.paid ? '↺ مش مدفوع' : '✓ اتدفع'}</button></div>`;
+  h += `<div class="row">${fx ? `<button class="btn bt-time" data-a="ext" data-id="${id}">تمديد 30 دقيقة</button>` : '<span></span>'}<button class="btn bad" data-a="end" data-id="${id}">إنهاء الجلسة</button></div>`;
   return h + `</div>`;
 }
 
@@ -764,8 +789,8 @@ function tick() {
 function endModalHTML(d) {
   const s = d.s, id = d.id, e = UI.endAt;
   return `<div id="endBack"><div id="endBox" class="card">` +
-    `<div class="row"><b>إنهاء الجلسة · ${esc(d.name)}</b><span class="tag">${ML(curSeg(s).mode)}</span></div>` +
-    `<div class="row"><span class="mut">الدفع</span><button class="btn ${UI.endPaid ? 'ok' : 'ghost'}" data-a="endPaid" data-id="${id}">${UI.endPaid ? 'مدفوع ✓ (اضغط للتغيير)' : 'لسه ما دفعش (اضغط لو دفع)'}</button></div>` +
+    `<div class="row"><b>إنهاء الجلسة · ${esc(d.name)}</b><span class="tag tg-time">${ML(curSeg(s).mode)}</span></div>` +
+    `<div class="row"><span class="mut">الدفع</span><button class="btn ${UI.endPaid ? 'bt-money' : 'bt-pay'}" data-a="endPaid" data-id="${id}">${UI.endPaid ? 'مدفوع ✓ (اضغط للتغيير)' : 'لسه ما دفعش (اضغط لو دفع)'}</button></div>` +
     `<div class="row"><span class="mut">وقت الانتهاء</span><input id="et-${id}" type="time" value="${hm(e)}" style="flex:0 0 130px"></div>` +
     `<div class="row"><span class="mut">مدة الحساب</span><b>${hms(billedMs(s, e))}</b></div>` +
     timeLines(s, e) +
@@ -827,9 +852,10 @@ function subBtn(id, label) { return `<button class="tab${(UI.sub || 'devices') =
 function settingsBody() {
   const sub = UI.sub || 'devices';
   const nav = `<div class="seg full">${subBtn('devices', 'الأجهزة')}${subBtn('items', 'الأصناف')}${subBtn('general', 'عام')}</div>`;
-  if (sub === 'items') return nav + itemsCard();
-  if (sub === 'general') return nav + pushCard() + warnCard() + dayStartCard() + authCard() + resetCard();
-  return nav + addDeviceCard() + devRatesCards();
+  const sec = t => `<div class="sec full"><b>${t}</b></div>`;
+  if (sub === 'items') return nav + sec('الأصناف والأسعار') + itemsCard();
+  if (sub === 'general') return nav + sec('الإشعارات والتنبيه') + pushCard() + warnCard() + sec('اليوم والدخول') + dayStartCard() + authCard() + sec('منطقة الخطر') + resetCard();
+  return nav + sec('إضافة وتعديل الأجهزة') + addDeviceCard() + devRatesCards();
 }
 
 /* ===== الأحداث ===== */
@@ -845,6 +871,7 @@ document.addEventListener('click', e => {
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
+    case 'msgclear': UI.msgs.length = 0; break;
     case 'login': doLogin(); return;
     case 'saveAuth': saveAuth(); return;
     case 'logout': lsDel(KEY_LOGIN); break;
