@@ -89,19 +89,6 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .tg-time{background:var(--t-bg);color:var(--t-fg);border:1px solid var(--t-bd)}
 .tm{color:var(--t-fg)}
 .ci{color:var(--i-fg)}
-.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:0 2px 8px;border-bottom:1px solid var(--line)}
-.sec b{font-size:15px;color:var(--gold2)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
-.tile span{display:block;font-size:12px;color:var(--mut)}
-.tile b{display:block;font-size:18px;color:var(--gold2);margin-top:2px}
-.tile.big{grid-column:1/-1;border-color:#4a4222;background:linear-gradient(180deg,#1f1b0e,var(--card))}
-.tile.big b{font-size:24px;color:var(--m-fg)}
-.msgbox{padding:10px 12px}
-.msgline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
-.msgline span{min-width:0;flex:1}
-.logo{width:72px;height:72px;border-radius:16px}
-.brand{padding:4px 0 10px;gap:8px}
 </style>
 </head>
 <body>
@@ -234,7 +221,7 @@ function buildView() {
     return `<div class="card mut">${connected === false ? 'مفيش اتصال بقاعدة البيانات. اتأكد إن النت شغال، والـ Rules اتنشرت' : 'جاري التحميل...'}</div>`;
   }
   if (!loggedIn()) return lockHTML();
-  const msgs = UI.msgs.length ? `<div class="card warn full msgbox"><div class="row"><b>تنبيهات (${UI.msgs.length})</b><button class="btn ghost" data-a="msgclear">مسح الكل</button></div>` + UI.msgs.map((m, i) => ({ m, i })).reverse().map(({ m, i }) => `<div class="msgline"><span>${esc(m)}</span><button class="btn ghost" style="padding:2px 9px" data-a="msgx" data-i="${i}">×</button></div>`).join('') + `</div>` : '';
+  const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
   const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</nav>`;
   const body = UI.page === 'days' ? daysPage() : UI.tab === 'set' ? settingsBody()
     : UI.tab === 'acc' ? accCard() : mainBody();
@@ -306,10 +293,8 @@ function resetCard() {
     `<div class="row"><button class="btn ${UI.reset ? 'bad' : 'ghost'}" data-a="reset">${UI.reset ? 'تأكيد إعادة التعيين' : 'إعادة تعيين كل حاجة'}</button>${UI.reset ? '<button class="btn ghost" data-a="cancelReset">إلغاء</button>' : ''}</div></div>`;
 }
 function mainBody() {
-  const t = now(), running = S.devices.filter(d => d.s), free = S.devices.filter(d => !d.s);
-  let h = `<div class="sec full"><b>الأجهزة</b><span class="mut">شغال ${running.length} من ${S.devices.length}</span></div>`;
-  if (!S.devices.length) h += `<div class="card mut full" style="text-align:center">لسه مفيش أجهزة، ضيفها من الإعدادات ← الأجهزة</div>`;
-  h += running.concat(free).map(d => deviceCard(d, t)).join('');
+  let h = S.devices.map(d => deviceCard(d, now())).join('');
+  if (!S.devices.length) h += `<div class="card mut full" style="text-align:center">لسه مفيش أجهزة، ضيفها من تاب الإعدادات</div>`;
   return h + todayCard() + daysCard();
 }
 
@@ -367,15 +352,15 @@ function accCard() {
   const ord = sumBy(cd, x => x.ord) + sumBy(oh, x => x.ord);
   const cost = sumBy(cd, x => x.oc) + sumBy(oh, x => x.oc);
   const exSum = sumBy(ex, x => x.amt);
-  const rev = play + ord, net = rev - cost - exSum;
-  let h = `<div class="sec full"><b>الملخص</b><input type="month" id="mo" value="${mo}" style="flex:0 0 190px"></div>` +
-    `<div class="tiles full"><div class="tile"><span>إيراد اللعب</span><b>${play} ج</b></div><div class="tile"><span>إيراد الطلبات</span><b>${ord} ج</b></div>` +
-    `<div class="tile"><span>تكلفة الأصناف</span><b>${cost} ج</b></div><div class="tile"><span>المصروفات</span><b>${exSum} ج</b></div>` +
-    `<div class="tile big"><span>صافي الربح</span><b>${net} جنيه</b><span>إجمالي الإيراد ${rev} جنيه · ${cd.length} يوم مقفول</span></div></div>`;
-  h += `<div class="card"><div class="row"><b>المصروفات</b><span class="mut">${ex.length} مصروف</span></div><div class="row"><input id="xn" placeholder="اسم المصروف"><input id="xa" type="number" inputmode="decimal" placeholder="المبلغ" style="flex:0 0 100px"><button class="btn ok" data-a="addx">إضافة</button></div>`;
+  const rev = play + ord;
+  let h = `<div class="card"><div class="row"><b>الملخص</b><input type="month" id="mo" value="${mo}" style="flex:0 0 160px"></div>` +
+    `<div class="row"><span class="mut">إيراد اللعب</span><b>${play} ج</b></div><div class="row"><span class="mut">إيراد الطلبات</span><b>${ord} ج</b></div>` +
+    `<div class="row"><span class="mut">تكلفة الأصناف</span><b>${cost} ج</b></div><div class="row"><span class="mut">المصروفات</span><b>${exSum} ج</b></div>` +
+    `<div class="tot">صافي الربح ${rev - cost - exSum} جنيه</div><div class="mut">إجمالي الإيراد ${rev} جنيه · عدد الأيام المقفولة ${cd.length}</div></div>`;
+  h += `<div class="card"><div class="row"><b>المصروفات</b></div><div class="row"><input id="xn" placeholder="اسم المصروف"><input id="xa" type="number" inputmode="decimal" placeholder="المبلغ" style="flex:0 0 100px"><button class="btn ok" data-a="addx">إضافة</button></div>`;
   ex.slice().reverse().forEach(x => { h += `<div class="row mut"><span>${esc(x.name)} · ${fdt(x.t)}</span><span>${x.amt} ج <button class="btn ghost" style="padding:2px 9px" data-a="delx" data-id="${x.id}">×</button></span></div>`; });
   h += `</div>`;
-  h += `<div class="card"><div class="row"><b>أيام الشهر</b><span class="mut">${cd.length} يوم</span></div>`;
+  h += `<div class="card"><div class="row"><b>أيام الشهر</b></div>`;
   cd.slice().reverse().forEach(x => { h += `<div class="row mut"><span>${fdt(x.at)} · ${x.n} جلسة · لعب ${x.play} · طلبات ${x.ord}</span><b>${x.tot} ج</b></div>`; });
   if (oh.length) h += `<div class="row"><span class="mut">جلسات لسه ما اتقفلتش · ${oh.length} جلسة · لعب ${sumBy(oh, x => x.time)} · طلبات ${sumBy(oh, x => x.ord)}</span><b>${sumBy(oh, x => x.time + x.ord)} ج</b></div>`;
   return h + `</div>`;
@@ -852,10 +837,9 @@ function subBtn(id, label) { return `<button class="tab${(UI.sub || 'devices') =
 function settingsBody() {
   const sub = UI.sub || 'devices';
   const nav = `<div class="seg full">${subBtn('devices', 'الأجهزة')}${subBtn('items', 'الأصناف')}${subBtn('general', 'عام')}</div>`;
-  const sec = t => `<div class="sec full"><b>${t}</b></div>`;
-  if (sub === 'items') return nav + sec('الأصناف والأسعار') + itemsCard();
-  if (sub === 'general') return nav + sec('الإشعارات والتنبيه') + pushCard() + warnCard() + sec('اليوم والدخول') + dayStartCard() + authCard() + sec('منطقة الخطر') + resetCard();
-  return nav + sec('إضافة وتعديل الأجهزة') + addDeviceCard() + devRatesCards();
+  if (sub === 'items') return nav + itemsCard();
+  if (sub === 'general') return nav + pushCard() + warnCard() + dayStartCard() + authCard() + resetCard();
+  return nav + addDeviceCard() + devRatesCards();
 }
 
 /* ===== الأحداث ===== */
@@ -871,7 +855,6 @@ document.addEventListener('click', e => {
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
-    case 'msgclear': UI.msgs.length = 0; break;
     case 'login': doLogin(); return;
     case 'saveAuth': saveAuth(); return;
     case 'logout': lsDel(KEY_LOGIN); break;
