@@ -193,7 +193,7 @@ function fromVal(v) {
     d2: num(d.d2), d3: num(d.d3), d4: num(d.d4),
     s: d.session && typeof d.session === 'object' ? normSession(d.session) : null
   }));
-  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), paid: x.paid !== false })).sort((a, b) => a.t - b.t);
+  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), paid: true })).sort((a, b) => a.t - b.t);
   const days = toList(v.days, (id, x) => ({ id, at: num(x.at), n: num(x.n), play: num(x.play), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), from: num(x.from), due: num(x.due) })).sort((a, b) => a.at - b.at);
   const expenses = toList(v.expenses, (id, x) => ({ id, t: num(x.t), name: String(x.name || ''), amt: num(x.amt) })).sort((a, b) => a.t - b.t);
   const items = toList(v.items, (id, x) => ({ id, name: String(x.name || ''), price: num(x.price), cost: num(x.cost) }));
@@ -205,7 +205,7 @@ function fromVal(v) {
 }
 
 let S = fromVal(null);
-const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set(), xfer: null, closeOld: false, page: null, sub: 'devices', endPaid: false };
+const UI = { tab: 'main', panel: null, del: null, end: null, endAt: 0, endSid: '', close: false, reset: false, msgs: [], err: '', month: '', noKeep: new Set(), xfer: null, closeOld: false, page: null, sub: 'devices' };
 let loaded = false, loadErr = '', connected = null, AC = null;
 
 /* ===== الواجهة ===== */
@@ -303,28 +303,25 @@ function todayCard() {
   const L = S.history.filter(x => x.t >= from).reverse();
   const OLD = S.history.filter(x => x.t < from);
   const P = sumBy(L, x => x.time), O = sumBy(L, x => x.ord);
-  const dueL = L.filter(x => !x.paid);
-  const paidSum = sumBy(L.filter(x => x.paid), x => x.tot), dueSum = sumBy(dueL, x => x.tot);
   const active = S.devices.filter(d => d.s).length;
   let h = `<div class="card"><div class="row"><b>إيراد اليوم</b><span class="tag">${L.length} جلسة</span></div>` +
     `<div class="mut">من ${fdt(from)} لحد دلوقتي، ويتقفل تلقائياً الساعة ${S.settings.dayStart}:00</div>` +
     `<div class="row"><span class="mut">من اللعب</span><b>${P} ج</b></div><div class="row"><span class="mut">من الطلبات</span><b>${O} ج</b></div>` +
-    `<div class="tot">الإجمالي ${P + O} جنيه</div>` +
-    `<div class="row"><span class="mut">المقبوض (المفروض في الدرج)</span><b>${paidSum} ج</b></div>` +
-    (dueL.length ? `<div class="row"><span class="late">لسه ما اتدفعش (${dueL.length} جلسة)</span><b class="late">${dueSum} ج</b></div>` : '');
+    `<div class="tot">الإجمالي ${P + O} جنيه</div>`;
   if (OLD.length) h += `<div class="mut">فيه ${OLD.length} جلسة من يوم قبل كده، بتتقفل تلقائياً دلوقتي...</div>`;
   if (active) h += `<div class="mut late">فيه ${active} جهاز شغال، أنهي الجلسات قبل قفل اليوم</div>`;
   if (S.close) h += `<div class="mut">جاري قفل اليوم وحفظه...</div>`;
   else if (UI.close) h += `<div class="row"><button class="btn bad" data-a="doClose">تأكيد قفل اليوم</button><button class="btn ghost" data-a="cancelClose">إلغاء</button></div>`;
   else h += `<div class="row"><button class="btn" data-a="close" ${active || !L.length ? 'disabled' : ''}>قفل اليوم دلوقتي</button></div>`;
-  L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${x.st ? hm(x.st) + ' – ' : ''}${hm(x.t)} · ${hms(x.ms)}${x.paid ? '' : ' · <span class="late">لسه ما اتدفعش</span>'}</span><b>${x.tot} ج</b></div>`; });
+  L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${x.st ? hm(x.st) + ' – ' : ''}${hm(x.t)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
   return h + `</div>`;
 }
+
 const DAY_MS = 24 * HOUR;
 function recentDays() { const cut = now() - 30 * DAY_MS; return S.days.filter(x => x.at >= cut).slice().reverse(); }
 function dayRow(x) {
   const when = (x.from ? fdt(x.from) + ' ← ' : '') + fdt(x.at);
-  return `<div class="day"><div class="dtxt"><b>${when}</b><div class="mut">${x.n} جلسة · لعب ${x.play} ج · طلبات ${x.ord} ج${x.due > 0 ? ' · <span class="late">لسه ما اتدفعش ' + x.due + ' ج</span>' : ''}</div></div><b class="amt">${x.tot} ج</b></div>`;
+  return `<div class="day"><div class="dtxt"><b>${when}</b><div class="mut">${x.n} جلسة · لعب ${x.play} ج · طلبات ${x.ord} ج</div></div><b class="amt">${x.tot} ج</b></div>`;
 }
 function daysCard() {
   const month = recentDays(), more = month.length - 3;
@@ -543,11 +540,10 @@ function extendSession(d) {
 }
 async function finishSession(d) {
   const sid = UI.endSid, at = UI.endAt;
-  const endPaid = !!UI.endPaid;
   UI.end = null;
   const res = await tx('devices/' + d.id + '/session', cur => {
     if (!cur || cur.ending || cur.sid !== sid) return undefined;
-    return Object.assign({}, cur, { ending: { at, rec: Object.assign(recordOf(normSession(cur), at), { paid: endPaid }) } });
+    return Object.assign({}, cur, { ending: { at, rec: Object.assign(recordOf(normSession(cur), at), { paid: true }) } });
   });
   if (res && !res.committed) notify('الجلسة اتقفلت أو اتغيرت من جهاز تاني');
 }
@@ -775,7 +771,7 @@ function endModalHTML(d) {
   const s = d.s, id = d.id, e = UI.endAt;
   return `<div id="endBack"><div id="endBox" class="card">` +
     `<div class="row"><b>إنهاء الجلسة · ${esc(d.name)}</b><span class="tag tg-time">${ML(curSeg(s).mode)}</span></div>` +
-    `<div class="row"><span class="mut">الدفع</span><button class="btn ${UI.endPaid ? 'bt-money' : 'bt-pay'}" data-a="endPaid" data-id="${id}">${UI.endPaid ? 'مدفوع ✓ (اضغط للتغيير)' : 'لسه ما دفعش (اضغط لو دفع)'}</button></div>` +
+    `<div class="row"><span class="mut">الدفع</span><span class="tag ${s.paid ? 'on' : 'amber'}">${s.paid ? 'مدفوع' : 'هيتسجل مدفوع عند التأكيد'}</span></div>` +
     `<div class="row"><span class="mut">وقت الانتهاء</span><input id="et-${id}" type="time" value="${hm(e)}" style="flex:0 0 130px"></div>` +
     `<div class="row"><span class="mut">مدة الحساب</span><b>${hms(billedMs(s, e))}</b></div>` +
     timeLines(s, e) +
@@ -883,14 +879,13 @@ document.addEventListener('click', e => {
     case 'pushTest': pushTest(false); break;
     case 'pushTest2': pushTest(true); break;
     case 'pushTest3': pushTestCancel(); break;
-    case 'end': if (d && d.s && !d.s.ending) { UI.end = id; UI.endAt = now(); UI.endSid = d.s.sid; UI.endPaid = !!d.s.paid; } break;
-    case 'endPaid': UI.endPaid = !UI.endPaid; break;
+    case 'end': if (d && d.s && !d.s.ending) { UI.end = id; UI.endAt = now(); UI.endSid = d.s.sid; } break;
     case 'paidToggle': if (d) togglePaid(d); break;
     case 'cancelEnd': UI.end = null; break;
     case 'confirm': if (d) finishSession(d); break;
     default: return;
   }
-  if (a === 'end' || a === 'cancelEnd' || a === 'endPaid') return renderModal();
+  if (a === 'end' || a === 'cancelEnd') return renderModal();
   render();
 });
 document.addEventListener('change', e => {
