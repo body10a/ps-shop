@@ -111,6 +111,14 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .bval{text-align:left;color:var(--gold2)}
 .tip{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.6}
 .tip:last-child{border-bottom:0}
+.ai-fab{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:10px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #f0d27a;background:radial-gradient(circle at 30% 30%,#f7e29a,#d4af37 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;padding:0}
+.ai-dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#ff5b5b;border:2px solid #111}
+.ai-sheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.ai-panel{width:100%;max-width:560px;max-height:88vh;background:var(--card,#17171a);border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.ai-head{justify-content:space-between;align-items:center}
+.ai-panel .chat{flex:1;min-height:170px;max-height:none;overflow:auto;margin-top:0}
+.bub.live::after{content:'▍';opacity:.6;margin-inline-start:2px;animation:aiBlink 1s steps(2) infinite}
+@keyframes aiBlink{50%{opacity:0}}
 </style>
 </head>
 <body>
@@ -237,7 +245,7 @@ function render() {
   $('app').innerHTML = buildView();
   restoreForm(keep);
   renderModal();
-  if (UI.tab === 'ai') { const lg = $('aiLog'); if (lg) lg.scrollTop = lg.scrollHeight; }
+  if (UI.aiOpen) { const lg = $('aiLog'); if (lg) lg.scrollTop = lg.scrollHeight; }
 }
 function buildView() {
   if (!loaded) {
@@ -246,10 +254,10 @@ function buildView() {
   }
   if (!loggedIn()) return lockHTML();
   const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
-  const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}${AI_ENABLED ? tabBtn('ai', 'المساعد') : ''}${tabBtn('stats', 'الإحصائيات')}</nav>`;
+  const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}${tabBtn('stats', 'الإحصائيات')}</nav>`;
   const body = UI.page === 'days' ? daysPage() : UI.tab === 'set' ? settingsBody()
-    : UI.tab === 'acc' ? accCard() : UI.tab === 'ai' ? aiBody() : UI.tab === 'stats' ? statsBody() : mainBody();
-  return tabs + msgs + (UI.tab === 'main' && !UI.page ? statsStrip() : '') + `<div class="grid">${body}</div>`;
+    : UI.tab === 'acc' ? accCard() : UI.tab === 'stats' ? statsBody() : mainBody();
+  return tabs + msgs + (UI.tab === 'main' && !UI.page ? statsStrip() : '') + `<div class="grid">${body}</div>` + (AI_ENABLED && UI.tab === 'main' && !UI.page ? aiFab() + (UI.aiOpen ? aiSheet() : '') : '');
 }
 function captureForm() {
   const host = $('app'), vals = {};
@@ -976,17 +984,30 @@ onValue(ref(db, PRES_PATH), s => {
 });
 
 /* ===== المساعد الذكي ===== */
-const AI_ENABLED = false;
+const AI_ENABLED = true;
 const AI_URL = '/api/assistant';
-const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '' };
+const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '', cont: 0 };
 const AI_MODES = { PS4: [2, 4], PS5: [2, 3, 4] };
-const AI_PROMPT = `انت المساعد الذكي لتطبيق إدارة محل ألعاب (ABU AL-KHAIR Gaming Shop). بتتكلم بالعامية المصرية، وبشكل مختصر وواضح.
-- بتجاوب على أي سؤال عن المحل (الأجهزة، الأصناف، الأسعار، الإيراد، الجلسات، المصروفات، الإعدادات) بالاعتماد على "حالة المحل" اللي تحت. لو المعلومة مش موجودة قول إنك مش عارف، ومتخمنش أرقام.
-- لو المستخدم طلب تغيير، استخدم الأداة المناسبة. التطبيق هيعرض على المستخدم زرار "تنفيذ" أو "إلغاء"، فمتقولش إن التغيير اتعمل قبل ما يتنفذ فعلاً.
-- استخدم أسماء الأجهزة والأصناف زي ما هي في "حالة المحل". لو الاسم مش واضح اسأل سؤال واحد بس.
-- الفلوس بالجنيه المصري، والوقت بالدقايق. أي جلسة بتتنهي بتتسجل مدفوعة.
-- ممنوع أي حاجة خارج الأدوات دي (مفيش حذف أجهزة أو أصناف، ومفيش إعادة تعيين).
-- الردود قصيرة. لو المستخدم سأل عن أرقام، اديها بالظبط من البيانات.`;
+const AI_PROMPT = `انت المساعد الذكي لتطبيق إدارة محل ألعاب (ABU AL-KHAIR Gaming Shop). بتتكلم بالعامية المصرية، بأسلوب ودود ومحترم، وبتفكر في الإجابة قبل ما تكتبها.
+
+مصادر المعلومات:
+- "حالة المحل" اللي تحت بيانات حقيقية ومحدّثة: الأجهزة والجلسات الشغالة، والأصناف، ومبيعات النهارده، وآخر الأيام المقفولة.
+- "thisMonth" إحصاءات الشهر الحالي، و"lastFourWeeks" آخر 4 أسابيع، و"weekdayAverages" متوسط الإيراد لكل يوم في الأسبوع، و"adviceFromData" ملاحظات محسوبة من الأرقام.
+- استخدم الأرقام دي كمصدر وحيد، ومتخمنش أي رقم. لو المعلومة مش موجودة قول ده بوضوح واقترح إزاي تتعرف عليها.
+
+طريقة الرد:
+- لو سؤال عن أرقام: جاوب بالرقم الأول، وبعدين سطر أو سطرين يوضحوا الصورة (أعلى أو أقل حاجة، أو مقارنة بالأسبوع اللي فات).
+- لو طلب نصيحة (زيادة زباين، عرض، صنف جديد، تسعير): ابدأ بالملاحظة من الأرقام، وبعدين اقترح من 2 لـ 3 خطوات عملية، ولكل خطوة سبب واحد قصير.
+- لو سؤال عام مش عن المحل: جاوب باختصار ومفيد.
+- اكتب الإجابة كاملة في المرة الواحدة، ومتقطعهاش، ومتكررش نفس الكلام. ومتكتبش عناوين كبيرة. استخدم قائمة قصيرة لما يكون فيه أكتر من حاجة.
+
+تنفيذ الأوامر:
+- لو المستخدم طلب تغيير (ابدأ أو أنهي جلسة، غيّر الوضع، زوّد وقت، طلب، سعر، جهاز، صنف، مصروف، إعدادات، اقفل اليوم)، استخدم الأداة المناسبة. التطبيق بيعرض على المستخدم زرار "تنفيذ" أو "إلغاء"، فمتقولش إن التغيير اتعمل قبل ما يتنفذ.
+- حوّل الكلام لأرقام: ساعة = 60 دقيقة، ونص ساعة = 30، وساعتين = 120. ولو قال مبلغ بالجنيه استخدم amount.
+- استخدم أسماء الأجهزة والأصناف زي ما هي في "حالة المحل". لو فيه أكتر من اسم ممكن يقصدهم اسأل سؤال واحد بس.
+- بعد ما النتيجة توصلك، اكتب تأكيد قصير (جملة أو اتنين) بالنتيجة، ومتعيدش تنفيذ الأمر.
+- ممنوع أي حاجة خارج الأدوات دي: مفيش حذف أجهزة أو أصناف، ومفيش إعادة تعيين للنظام.
+- الفلوس بالجنيه المصري، والوقت بالدقايق. أي جلسة بتتنهي بتتسجل مدفوعة تلقائياً.`;
 const AI_TOOLS = [
   { name: 'start_session', description: 'ابدأ جلسة على جهاز فاضي. kind=open للوقت المفتوح، أو fixed لمدة محددة (بالدقايق minutes، أو بالمبلغ amount). mode: 2 ثنائي، 3 ثلاثي (PS5 بس)، 4 رباعي.', input_schema: { type: 'object', properties: { device: { type: 'string' }, kind: { type: 'string', enum: ['open', 'fixed'] }, mode: { type: 'integer', enum: [2, 3, 4] }, minutes: { type: 'integer' }, amount: { type: 'number' }, paid: { type: 'boolean' } }, required: ['device', 'kind', 'mode'] } },
   { name: 'end_session', description: 'أنهي الجلسة الشغالة على جهاز. بتتسجل مدفوعة تلقائياً.', input_schema: { type: 'object', properties: { device: { type: 'string' } }, required: ['device'] } },
@@ -1172,33 +1193,8 @@ function aiDescribe(name, i) {
     default: return name;
   }
 }
-function aiSnapshot() {
-  const t = now(), from = bizStart();
-  const today = S.history.filter(x => x.t >= from);
-  return {
-    now: fdt(t),
-    dayStartsAt: S.settings.dayStart + ':00',
-    warnMinutesBeforeEnd: S.settings.warn,
-    devices: S.devices.map(d => {
-      const base = { name: d.name, type: d.type, rates: { '2': d.d2, '3': d.type === 'PS5' ? d.d3 : null, '4': d.d4 } };
-      if (!d.s) return Object.assign(base, { status: 'فاضي' });
-      const s = d.s, cs = curSeg(s);
-      return Object.assign(base, {
-        status: s.ending ? 'بيتقفل' : 'شغال', mode: cs.mode, rate: cs.rate, startedAt: hm(s.start), fixed: s.fixed,
-        minutesPlayed: Math.round(billedMs(s, t) / MIN),
-        minutesLeft: s.fixed ? Math.max(0, Math.round((s.booked - (t - s.start)) / MIN)) : null,
-        paid: s.paid, orders: s.orders.map(o => ({ name: o.n, qty: o.q, price: o.p })), billedSoFar: totalOf(s, t)
-      });
-    }),
-    items: S.items.map(x => ({ name: x.name, price: x.price, cost: x.cost })),
-    today: { from: fdt(from), sessionsEnded: today.length, total: sumBy(today, x => x.tot), timeRevenue: sumBy(today, x => x.time), ordersRevenue: sumBy(today, x => x.ord) },
-    lastClosedDays: S.days.slice(-7).map(x => ({ at: fdt(x.at), sessions: x.n, total: x.tot })),
-    expensesThisMonthTotal: sumBy(S.expenses.filter(x => monthOf(x.t) === monthOf(t)), x => x.amt)
-  };
-}
-function aiSystem() { return AI_PROMPT + '\n\nحالة المحل دلوقتي (JSON):\n' + JSON.stringify(aiSnapshot()); }
 function aiTrim() {
-  let arr = AI.hist.slice(-24);
+  let arr = AI.hist.slice(-30);
   while (arr.length && !(arr[0].role === 'user' && typeof arr[0].content === 'string')) arr = arr.slice(1);
   return arr;
 }
@@ -1225,54 +1221,77 @@ function aiFlushResults() {
   });
   return out;
 }
-async function aiSend(text) {
-  text = String(text || '').trim();
-  if (!text || AI.busy) return;
-  if (Object.values(AI.cards).some(c => c.state === 'running')) return;
-  const box = $('aiIn');
-  if (box && box.value.trim() === text) box.value = '';
-  AI.busy = true; AI.err = '';
-  const results = aiFlushResults();
-  aiPushUser(results.length ? results.concat([{ type: 'text', text }]) : text);
-  AI.view.push({ type: 'user', text });
-  render();
-  try {
-    const res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify({ system: aiSystem(), tools: AI_TOOLS, messages: aiTrim() }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((data && data.error && (data.error.message || data.error)) || ('خطأ ' + res.status));
-    const content = Array.isArray(data.content) ? data.content : [];
-    if (content.length) AI.hist.push({ role: 'assistant', content });
-    content.forEach(b => {
-      if (b.type === 'text' && b.text && b.text.trim()) AI.view.push({ type: 'bot', text: b.text });
-      if (b.type === 'tool_use') {
-        const cid = 'c' + (++AI.seq);
-        AI.cards[cid] = { cid, toolUseId: b.id, name: b.name, input: b.input || {}, state: 'pending', desc: aiDescribe(b.name, b.input || {}) };
-        AI.view.push({ type: 'card', cid });
-      }
-    });
-    if (!content.length) AI.err = 'المساعد ما ردّش، جرّب تاني';
-  } catch (e) {
-    AI.err = e.message || 'حصل خطأ، جرّب تاني';
-  }
-  AI.busy = false;
-  render();
+
+function aiContext() { return 'حالة المحل دلوقتي (JSON):\n' + JSON.stringify(aiSnapshot()); }
+function aiSnapshot() {
+  const t = now(), from = bizStart();
+  const today = S.history.filter(x => x.t >= from);
+  return Object.assign({
+    now: fdt(t),
+    dayStartsAt: S.settings.dayStart + ':00',
+    warnMinutesBeforeEnd: S.settings.warn,
+    devices: S.devices.map(d => {
+      const base = { name: d.name, type: d.type, rates: { '2': d.d2, '3': d.type === 'PS5' ? d.d3 : null, '4': d.d4 } };
+      if (!d.s) return Object.assign(base, { status: 'فاضي' });
+      const s = d.s, cs = curSeg(s);
+      return Object.assign(base, {
+        status: s.ending ? 'بيتقفل' : 'شغال', mode: cs.mode, rate: cs.rate, startedAt: hm(s.start), fixed: s.fixed,
+        minutesPlayed: Math.round(billedMs(s, t) / MIN),
+        minutesLeft: s.fixed ? Math.max(0, Math.round((s.booked - (t - s.start)) / MIN)) : null,
+        paid: s.paid, orders: s.orders.map(o => ({ name: o.n, qty: o.q, price: o.p })), billedSoFar: totalOf(s, t)
+      });
+    }),
+    items: S.items.map(x => ({ name: x.name, price: x.price, cost: x.cost })),
+    today: {
+      from: fdt(from), sessionsEnded: today.length, total: sumBy(today, x => x.tot),
+      timeRevenue: sumBy(today, x => x.time), ordersRevenue: sumBy(today, x => x.ord),
+      sessions: today.slice(-20).map(x => ({ device: x.dev, mode: x.mode, minutes: Math.round(num(x.ms) / MIN), total: x.tot, startedAt: hm(x.st || (x.t - num(x.ms))) }))
+    },
+    lastClosedDays: S.days.slice(-7).map(x => ({ at: fdt(x.at), sessions: x.n, total: x.tot })),
+    expensesThisMonth: sumBy(S.expenses.filter(x => monthOf(x.t) === monthOf(t)), x => x.amt)
+  }, aiStatsSummary());
 }
-async function aiConfirm(cid) {
-  const c = AI.cards[cid];
-  if (!c || c.state !== 'pending') return;
-  const fn = AI_EXEC[c.name];
-  if (!fn) { c.state = 'error'; c.result = 'الأمر ده مش مدعوم'; render(); return; }
-  c.state = 'running'; render();
-  try { c.result = await fn(c.input && typeof c.input === 'object' ? c.input : {}); c.state = 'done'; }
-  catch (e) { c.result = e.message || String(e); c.state = 'error'; }
-  render();
+function aiStatsSummary() {
+  const t = now(), ds = S.settings.dayStart, today = bizStart(), dt = new Date(t);
+  const mDays = mergeDays(statsUnits(new Date(dt.getFullYear(), dt.getMonth(), 1, ds).getTime(), new Date(dt.getFullYear(), dt.getMonth() + 1, 1, ds).getTime()));
+  const sess = sumBy(mDays, d => d.n), rev = sumBy(mDays, d => d.tot), mins = sumBy(mDays, d => d.mins);
+  const items = statsItemTotals(mDays), itemsQ = sumBy(items, i => i.q);
+  const hours = new Array(24).fill(0), dur = { a: 0, b: 0, c: 0, d: 0 }, modes = {};
+  mDays.forEach(d => {
+    d.hours.forEach((v, i) => { hours[i] += v; });
+    Object.keys(dur).forEach(k => { dur[k] += num(d.dur[k]); });
+    Object.keys(d.modes).forEach(k => { modes[k] = (modes[k] || 0) + num(d.modes[k]); });
+  });
+  const lastDays = mergeDays(statsUnits(addDaysT(today, -28), addDaysT(today, 1)));
+  const weeks = statsWeeks(lastDays, today), wd = statsWeekdays(lastDays);
+  const pct = (v, of) => (of ? Math.round(v / of * 100) : 0);
+  return {
+    thisMonth: {
+      month: monthOf(t), revenue: rev, sessions: sess, avgSessionMinutes: sess ? Math.round(mins / sess) : 0,
+      itemsTop: items.slice(0, 6).map(i => ({ name: i.n, qty: i.q, sharePct: pct(i.q, itemsQ), revenue: i.rev })),
+      sessionLengthPct: { 'أقل من نص ساعة': pct(dur.a, sess), 'من نص ساعة لساعة': pct(dur.b, sess), 'من ساعة لساعتين': pct(dur.c, sess), 'أكتر من ساعتين': pct(dur.d, sess) },
+      playersPct: { 'ثنائي': pct(num(modes['2']), sess), 'ثلاثي': pct(num(modes['3']), sess), 'رباعي': pct(num(modes['4']), sess) },
+      busiestHours: hours.map((v, h) => [h, v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => pad(x[0]) + ':00 (' + x[1] + ' جلسة)')
+    },
+    lastFourWeeks: weeks.map(w => ({ from: dm(w.from), to: dm(addDaysT(w.to, -1)), sessions: w.sess, revenue: w.tot, bestDay: w.best ? WDAYS[new Date(w.best.bd).getDay()] : null })),
+    weekdayAverages: wd.filter(x => x.days > 0).sort((a, b) => b.avg - a.avg).map(x => ({ day: x.name, avgRevenue: x.avg, daysCounted: x.days })),
+    adviceFromData: statsTips({ sess, items, itemsQ, hours, dur, modes, wd })
+  };
 }
-function aiCancel(cid) { const c = AI.cards[cid]; if (c && c.state === 'pending') { c.state = 'cancelled'; render(); } }
-function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.busy = false; render(); }
-function aiBody() {
+let aiPainting = false;
+function aiPaint() {
+  if (aiPainting) return;
+  aiPainting = true;
+  setTimeout(() => {
+    aiPainting = false;
+    const lg = $('aiLog');
+    if (lg) { lg.innerHTML = aiLogHtml(); lg.scrollTop = lg.scrollHeight; }
+  }, 60);
+}
+function aiLogHtml() {
   const parts = AI.view.map(v => {
     if (v.type === 'user') return `<div class="bub me">${esc(v.text)}</div>`;
-    if (v.type === 'bot') return `<div class="bub bot">${esc(v.text)}</div>`;
+    if (v.type === 'bot') return v.text ? `<div class="bub bot${v.live ? ' live' : ''}">${esc(v.text)}</div>` : '';
     const c = AI.cards[v.cid];
     if (!c) return '';
     let act;
@@ -1283,13 +1302,152 @@ function aiBody() {
     else act = '<span class="mut">اتلغى</span>';
     return `<div class="card-ai"><div class="mut">عاوز أعمل:</div><b>${esc(c.desc)}</b><div class="row">${act}</div></div>`;
   }).join('');
-  const sugg = ['إيه الأجهزة الفاضية؟', 'إيراد النهارده كام؟', 'اقفل اليوم', 'أضف شاي 10 جنيه للأصناف'].map(t => `<button class="btn ghost" data-a="aiSuggest" data-text="${esc(t)}">${esc(t)}</button>`).join('');
-  return `<div class="card full ai"><div class="row"><b>المساعد</b><button class="btn ghost" data-a="aiClear">مسح المحادثة</button></div>` +
-    `<div class="chat" id="aiLog">${parts || '<div class="mut">اسألني أي حاجة عن المحل، أو قولي أعمل إيه (زي: ابدأ جلسة على الجهاز الأول ساعة)</div>'}</div>` +
+  const lastV = AI.view[AI.view.length - 1];
+  const waiting = AI.busy && (!lastV || lastV.type === 'user' || (lastV.type === 'bot' && !lastV.text));
+  if (!parts && !waiting) return '<div class="mut">اسألني أي حاجة عن المحل، أو قولي أعمل إيه (زي: ابدأ جلسة على PS4 1 ساعة)</div>';
+  return parts + (waiting ? '<div class="bub bot mut">بيفكّر...</div>' : '');
+}
+function aiPanelHtml() {
+  const sugg = ['إيه أكتر صنف الشهر ده؟', 'أحسن يوم عندي إمتى؟', 'ابدأ جلسة على PS4 1 ساعة', 'اقترحلي عرض يجيب زباين'].map(t => `<button class="btn ghost" data-a="aiSuggest" data-text="${esc(t)}">${esc(t)}</button>`).join('');
+  return `<div class="ai-panel" data-a="aiNoop">` +
+    `<div class="row ai-head"><b>المساعد</b><span class="row"><button class="btn ghost" data-a="aiClear">مسح المحادثة</button><button class="btn ghost" data-a="aiClose" aria-label="إغلاق">×</button></span></div>` +
+    `<div class="chat" id="aiLog">${aiLogHtml()}</div>` +
     (AI.err ? `<div class="late">${esc(AI.err)}</div>` : '') +
     `<div class="sugg">${sugg}</div>` +
     `<div class="row"><textarea id="aiIn" rows="2" placeholder="اكتب رسالتك..."></textarea><button class="btn" data-a="aiSend" ${AI.busy ? 'disabled' : ''}>${AI.busy ? '...' : 'إرسال'}</button></div></div>`;
 }
+function aiSheet() { return `<div class="ai-sheet" data-a="aiClose">${aiPanelHtml()}</div>`; }
+function aiFab() {
+  const waiting = Object.values(AI.cards).some(c => c.state === 'pending');
+  return `<button class="ai-fab" data-a="aiOpen" aria-label="المساعد"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16l-1.7-5.2-4.9-1.7 4.9-1.7zM18.5 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#1a1405"/></svg>${waiting ? '<span class="ai-dot"></span>' : ''}</button>`;
+}
+async function aiStreamRead(res, onEvent) {
+  const reader = res.body.getReader();
+  const dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+  let buf = '';
+  const eat = raw => {
+    buf += raw;
+    let k;
+    while ((k = buf.indexOf('\n\n')) >= 0) {
+      const block = buf.slice(0, k);
+      buf = buf.slice(k + 2);
+      let ev = '', data = '';
+      block.split('\n').forEach(line => {
+        if (line.indexOf('event:') === 0) ev = line.slice(6).trim();
+        else if (line.indexOf('data:') === 0) data += line.slice(5).trim();
+      });
+      if (!data) continue;
+      let d = null;
+      try { d = JSON.parse(data); } catch (e) { continue; }
+      onEvent(ev, d);
+    }
+  };
+  for (;;) {
+    const r = await reader.read();
+    if (r.done) break;
+    eat(typeof r.value === 'string' ? r.value : dec.decode(r.value, { stream: true }));
+  }
+  if (dec && buf.trim()) eat(dec.decode() + '\n\n');
+}
+function aiUnanswered() {
+  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
+  if (!last || !Array.isArray(last.content)) return false;
+  return Object.values(AI.cards).some(c => !c.answered && last.content.some(b => b.type === 'tool_use' && b.id === c.toolUseId));
+}
+function aiMaybeAuto() {
+  if (AI.busy || !aiUnanswered()) return;
+  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
+  const waiting = Object.values(AI.cards).some(c => !c.answered && (c.state === 'pending' || c.state === 'running') && last.content.some(b => b.type === 'tool_use' && b.id === c.toolUseId));
+  if (!waiting) aiSend('', { hidden: true });
+}
+async function aiSend(text, opts) {
+  opts = opts || {};
+  const hidden = !!opts.hidden;
+  text = String(text || '').trim();
+  if (AI.busy || Object.values(AI.cards).some(c => c.state === 'running')) return;
+  if (!hidden && !text) return;
+  if (!hidden) {
+    const box = $('aiIn');
+    if (box && box.value.trim() === text) box.value = '';
+    AI.cont = 0;
+  }
+  const results = aiFlushResults();
+  if (hidden && !text && !results.length) return;
+  AI.busy = true; AI.err = '';
+  aiPushUser(results.length ? results.concat(text ? [{ type: 'text', text }] : []) : text);
+  if (!hidden) AI.view.push({ type: 'user', text });
+  render();
+  const blocks = [];
+  let stop = null;
+  try {
+    const res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify({ instructions: AI_PROMPT, context: aiContext(), tools: AI_TOOLS, messages: aiTrim(), stream: true }) });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error((data && data.error && (data.error.message || data.error)) || ('خطأ ' + res.status));
+    }
+    await aiStreamRead(res, (ev, d) => {
+      if (ev === 'content_block_start') {
+        const b = d.content_block || {};
+        if (b.type === 'tool_use') blocks[d.index] = { type: 'tool_use', id: b.id, name: b.name, json: '', input: {}, done: false };
+        else { const v = { type: 'bot', text: '', live: true }; AI.view.push(v); blocks[d.index] = { type: 'text', text: '', view: v, done: false }; }
+        aiPaint();
+      } else if (ev === 'content_block_delta') {
+        const b = blocks[d.index], dl = d.delta || {};
+        if (!b) return;
+        if (b.type === 'text' && dl.type === 'text_delta') { b.text += dl.text || ''; b.view.text = b.text; aiPaint(); }
+        else if (b.type === 'tool_use' && dl.type === 'input_json_delta') b.json += dl.partial_json || '';
+      } else if (ev === 'content_block_stop') {
+        const b = blocks[d.index];
+        if (!b) return;
+        if (b.type === 'tool_use') {
+          try { b.input = b.json ? JSON.parse(b.json) : {}; } catch (e) { b.input = {}; }
+          b.done = true;
+          const cid = 'c' + (++AI.seq);
+          AI.cards[cid] = { cid, toolUseId: b.id, name: b.name, input: b.input, state: 'pending', desc: aiDescribe(b.name, b.input) };
+          AI.view.push({ type: 'card', cid });
+        } else {
+          b.done = true; b.view.live = false;
+          if (!b.text.trim()) AI.view = AI.view.filter(x => x !== b.view);
+        }
+        aiPaint();
+      } else if (ev === 'message_delta') {
+        if (d.delta && d.delta.stop_reason) stop = d.delta.stop_reason;
+      } else if (ev === 'error') {
+        throw new Error((d.error && d.error.message) || 'المساعد وقف بدري، جرّب تاني');
+      }
+    });
+  } catch (e) {
+    AI.err = e.message || 'حصل خطأ، جرّب تاني';
+  }
+  const kept = [];
+  blocks.forEach(b => {
+    if (!b || (b.type === 'tool_use' && !b.done)) return;
+    if (b.type === 'text' && b.text.trim()) kept.push({ type: 'text', text: b.text });
+    if (b.type === 'tool_use') kept.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input });
+  });
+  if (kept.length) AI.hist.push({ role: 'assistant', content: kept });
+  AI.busy = false;
+  if (!kept.length && !AI.err) AI.err = 'المساعد ما ردّش، جرّب تاني';
+  render();
+  if (AI.err) return;
+  if (aiUnanswered()) { aiMaybeAuto(); return; }
+  if (stop === 'max_tokens' && AI.cont < 2) { AI.cont += 1; aiSend('كمّل من حيث وقفت', { hidden: true }); }
+}
+async function aiConfirm(cid) {
+  const c = AI.cards[cid];
+  if (!c || c.state !== 'pending') return;
+  const fn = AI_EXEC[c.name];
+  if (!fn) { c.state = 'error'; c.result = 'الأمر ده مش مدعوم'; }
+  else {
+    c.state = 'running'; render();
+    try { c.result = await fn(c.input && typeof c.input === 'object' ? c.input : {}); c.state = 'done'; }
+    catch (e) { c.result = e.message || String(e); c.state = 'error'; }
+  }
+  render();
+  aiMaybeAuto();
+}
+function aiCancel(cid) { const c = AI.cards[cid]; if (c && c.state === 'pending') { c.state = 'cancelled'; render(); aiMaybeAuto(); } }
+function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.busy = false; AI.cont = 0; render(); }
 
 /* ===== الإحصائيات ===== */
 const WDAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
@@ -1498,7 +1656,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.a, id = b.dataset.id;
   const d = S.devices.find(x => x.id === id);
   switch (a) {
-    case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; break;
+    case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; UI.aiOpen = false; break;
     case 'sub': UI.sub = id; if (id === 'presence') presenceOpen(); break;
     case 'presName': presSaveName(); break;
     case 'presGeo': askLocation(); break;
@@ -1507,6 +1665,9 @@ document.addEventListener('click', e => {
     case 'aiConfirm': aiConfirm(id); return;
     case 'aiCancel': aiCancel(id); break;
     case 'aiClear': aiClear(); break;
+    case 'aiOpen': UI.aiOpen = true; render(); return;
+    case 'aiClose': UI.aiOpen = false; render(); return;
+    case 'aiNoop': return;
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
