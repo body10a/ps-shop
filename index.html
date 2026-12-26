@@ -89,6 +89,28 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .tg-time{background:var(--t-bg);color:var(--t-fg);border:1px solid var(--t-bd)}
 .tm{color:var(--t-fg)}
 .ci{color:var(--i-fg)}
+.card a{color:var(--gold2)}
+.ai .chat{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px;margin-top:8px}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.6;font-size:15px}
+.bub.me{align-self:flex-start;background:#1f5a3a;color:#fff}
+.bub.bot{align-self:flex-end;background:var(--card2);border:1px solid var(--line)}
+.card-ai{align-self:stretch;background:#1d190c;border:1px solid #6b5a1d;border-radius:14px;padding:10px 12px}
+.card-ai .row{margin-top:8px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sugg .btn{font-size:13px;padding:6px 10px}
+#aiIn{flex:1;min-height:44px;resize:vertical;font:inherit}
+.stats.four{grid-template-columns:repeat(2,1fr)}
+.pie{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.legend{flex:1;min-width:150px}
+.lg{display:flex;align-items:center;gap:6px;font-size:14px;margin:5px 0}
+.lg b{margin-inline-start:auto}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.brow{display:grid;grid-template-columns:128px 1fr 58px;gap:8px;align-items:center;margin-top:7px;font-size:14px}
+.btrack{background:var(--card2);border-radius:6px;height:12px;overflow:hidden}
+.bfill{height:100%;background:linear-gradient(90deg,#d4af37,#f0d27a)}
+.bval{text-align:left;color:var(--gold2)}
+.tip{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.6}
+.tip:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -99,7 +121,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 <div id="modalHost"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, set, update, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, set, update, push, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* ===== إعدادات المحل ===== */
 const FB_CONFIG = { databaseURL: 'https://psbb-639dd-default-rtdb.firebaseio.com', projectId: 'psbb-639dd' };
@@ -158,6 +180,7 @@ const recordOf = (s, at) => {
   const path = segsOf(s).map(g => g.mode).filter((m, i, a) => i === 0 || m !== a[i - 1]);
   if (path.length > 1) r.mix = path.join('>');
   if (s.trail) r.trail = s.trail;
+  r.items = (s.orders || []).map(o => ({ n: o.n, q: o.q, p: o.p, c: o.c || 0 }));
   return r;
 };
 
@@ -193,8 +216,8 @@ function fromVal(v) {
     d2: num(d.d2), d3: num(d.d3), d4: num(d.d4),
     s: d.session && typeof d.session === 'object' ? normSession(d.session) : null
   }));
-  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), paid: true })).sort((a, b) => a.t - b.t);
-  const days = toList(v.days, (id, x) => ({ id, at: num(x.at), n: num(x.n), play: num(x.play), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), from: num(x.from), due: num(x.due) })).sort((a, b) => a.at - b.at);
+  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), paid: true, items: recItemsOf(x.items) })).sort((a, b) => a.t - b.t);
+  const days = toList(v.days, (id, x) => ({ id, at: num(x.at), n: num(x.n), play: num(x.play), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), from: num(x.from), due: num(x.due), bd: num(x.bd), mins: num(x.mins), hours: normArr(x.hours, 24), dur: Object.assign({ a: 0, b: 0, c: 0, d: 0 }, x.dur || {}), modes: x.modes || {}, items: normItems(x.items) })).sort((a, b) => a.at - b.at);
   const expenses = toList(v.expenses, (id, x) => ({ id, t: num(x.t), name: String(x.name || ''), amt: num(x.amt) })).sort((a, b) => a.t - b.t);
   const items = toList(v.items, (id, x) => ({ id, name: String(x.name || ''), price: num(x.price), cost: num(x.cost) }));
   const auth = st.auth && typeof st.auth === 'object' && st.auth.user && st.auth.hash ? { user: String(st.auth.user), hash: String(st.auth.hash) } : null;
@@ -214,6 +237,7 @@ function render() {
   $('app').innerHTML = buildView();
   restoreForm(keep);
   renderModal();
+  if (UI.tab === 'ai') { const lg = $('aiLog'); if (lg) lg.scrollTop = lg.scrollHeight; }
 }
 function buildView() {
   if (!loaded) {
@@ -222,14 +246,14 @@ function buildView() {
   }
   if (!loggedIn()) return lockHTML();
   const msgs = UI.msgs.map((m, i) => `<div class="card warn"><div class="row"><span>${esc(m)}</span><button class="btn ghost" data-a="msgx" data-i="${i}">×</button></div></div>`).join('');
-  const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}</nav>`;
+  const tabs = `<nav class="tabs">${tabBtn('main', 'الرئيسي')}${tabBtn('acc', 'المحاسبة')}${tabBtn('set', 'الإعدادات')}${AI_ENABLED ? tabBtn('ai', 'المساعد') : ''}${tabBtn('stats', 'الإحصائيات')}</nav>`;
   const body = UI.page === 'days' ? daysPage() : UI.tab === 'set' ? settingsBody()
-    : UI.tab === 'acc' ? accCard() : mainBody();
+    : UI.tab === 'acc' ? accCard() : UI.tab === 'ai' ? aiBody() : UI.tab === 'stats' ? statsBody() : mainBody();
   return tabs + msgs + (UI.tab === 'main' && !UI.page ? statsStrip() : '') + `<div class="grid">${body}</div>`;
 }
 function captureForm() {
   const host = $('app'), vals = {};
-  host.querySelectorAll('input[id],select[id]').forEach(el => { if (!UI.noKeep.has(el.id)) vals[el.id] = el.value; });
+  host.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { if (!UI.noKeep.has(el.id)) vals[el.id] = el.value; });
   const a = document.activeElement;
   const focus = a && a.id && host.contains(a) ? { id: a.id, pos: a.selectionStart } : null;
   return { vals, focus };
@@ -466,10 +490,7 @@ async function startSession(d) {
   } else {
     minutes = Math.max(1, num($('x-' + d.id).value) || 60);
   }
-  const sid = newKey();
-  const res = await tx('devices/' + d.id, cur => (!cur || cur.session ? undefined : Object.assign({}, cur, { session: { sid, dev: d.name, start: now(), mode, rate, fixed, booked: minutes * MIN, paid: payNow } })));
-  if (res && res.committed) UI.panel = null;
-  else if (res) notify('الجهاز ده شغال من جهاز تاني دلوقتي');
+  await startSessionWith(d, { mode, fixed, minutes, payNow });
 }
 async function addOrderRecord(devId, order) {
   const oid = newKey();
@@ -541,10 +562,7 @@ function extendSession(d) {
 async function finishSession(d) {
   const sid = UI.endSid, at = UI.endAt;
   UI.end = null;
-  const res = await tx('devices/' + d.id + '/session', cur => {
-    if (!cur || cur.ending || cur.sid !== sid) return undefined;
-    return Object.assign({}, cur, { ending: { at, rec: Object.assign(recordOf(normSession(cur), at), { paid: true }) } });
-  });
+  const res = await endSessionAt(d, sid, at);
   if (res && !res.committed) notify('الجلسة اتقفلت أو اتغيرت من جهاز تاني');
 }
 async function togglePaid(d) {
@@ -552,6 +570,20 @@ async function togglePaid(d) {
   const sid = d.s.sid;
   const res = await tx('devices/' + d.id + '/session', cur => (!cur || cur.ending || cur.sid !== sid ? undefined : Object.assign({}, cur, { paid: !cur.paid })));
   if (res && !res.committed) notify('الجلسة اتقفلت أو اتغيرت من جهاز تاني');
+}
+async function startSessionWith(d, o) {
+  const sid = newKey();
+  const rate = o.mode === 4 ? d.d4 : o.mode === 3 ? d.d3 : d.d2;
+  const res = await tx('devices/' + d.id, cur => (!cur || cur.session ? undefined : Object.assign({}, cur, { session: { sid, dev: d.name, start: now(), mode: o.mode, rate, fixed: !!o.fixed, booked: o.minutes * MIN, paid: !!o.payNow } })));
+  if (res && res.committed) { UI.panel = null; return true; }
+  if (res && !o.silent) notify('الجهاز ده شغال من جهاز تاني دلوقتي');
+  return false;
+}
+async function endSessionAt(d, sid, at) {
+  return tx('devices/' + d.id + '/session', cur => {
+    if (!cur || cur.ending || cur.sid !== sid) return undefined;
+    return Object.assign({}, cur, { ending: { at, rec: Object.assign(recordOf(normSession(cur), at), { paid: true }) } });
+  });
 }
 const finishing = new Set();
 async function finishEnding(devId, s) {
@@ -572,6 +604,7 @@ async function closeDay(which, silent) {
   const sum = { at: now(), n: pick.length, play: sumBy(pick, x => x.time), ord: sumBy(pick, x => x.ord), oc: sumBy(pick, x => x.oc) };
   sum.tot = sum.play + sum.ord;
   sum.due = sumBy(pick.filter(x => !x.paid), x => x.tot);
+  Object.assign(sum, aggStats(pick), { bd: dayFrom(Math.min(...pick.map(x => x.t)), S.settings.dayStart) });
   if (old) { sum.from = Math.min(...pick.map(x => x.t)); sum.at = Math.max(...pick.map(x => x.t)); }
   const keys = {};
   pick.forEach(x => { keys[x.id] = true; });
@@ -832,10 +865,629 @@ document.addEventListener('input', e => {
 function subBtn(id, label) { return `<button class="tab${(UI.sub || 'devices') === id ? ' act' : ''}" data-a="sub" data-id="${id}">${label}</button>`; }
 function settingsBody() {
   const sub = UI.sub || 'devices';
-  const nav = `<div class="seg full">${subBtn('devices', 'الأجهزة')}${subBtn('items', 'الأصناف')}${subBtn('general', 'عام')}</div>`;
+  const nav = `<div class="seg full">${subBtn('devices', 'الأجهزة')}${subBtn('items', 'الأصناف')}${subBtn('general', 'عام')}${subBtn('presence', 'المتصلين')}</div>`;
   if (sub === 'items') return nav + itemsCard();
   if (sub === 'general') return nav + pushCard() + warnCard() + dayStartCard() + authCard() + resetCard();
+  if (sub === 'presence') return nav + presenceBody();
   return nav + addDeviceCard() + devRatesCards();
+}
+
+/* ===== الأجهزة المتصلة (المتصلين) ===== */
+const PRES_ID = (() => { let c = lsGet('ps_pid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); lsSet('ps_pid', c); } return c; })();
+const PRES_PATH = 'presence/' + SHOP;
+let PRESENCE = [], presLast = 0, presLoc = null, presPlace = '', presDenied = false, presErr = false, presModelHint = '';
+const presRef = () => ref(db, PRES_PATH + '/' + PRES_ID);
+const secAgo = ms => ms < 60000 ? 'قبل ' + Math.max(1, Math.floor(ms / 1000)) + ' ثانية' : 'قبل ' + Math.floor(ms / 60000) + ' دقيقة';
+function devInfo() {
+  const ua = navigator.userAgent || '';
+  let kind = 'كمبيوتر', os = 'غير معروف', browser = 'متصفح', model = '';
+  if (/iPhone/.test(ua)) { kind = 'موبايل'; os = 'iPhone (iOS)'; }
+  else if (/iPad/.test(ua)) { kind = 'تابلت'; os = 'iPad (iOS)'; }
+  else if (/Android/.test(ua)) {
+    kind = /Mobile/.test(ua) ? 'موبايل' : 'تابلت'; os = 'Android';
+    const m = ua.match(/Android[^;]*;\s*([^;)]+)\)/);
+    if (m) model = m[1].replace(/\s*Build\/.*$/, '').trim();
+    if (model === 'K') model = '';
+  }
+  else if (/Windows/.test(ua)) os = 'Windows';
+  else if (/Mac OS X/.test(ua)) os = 'macOS';
+  else if (/Linux/.test(ua)) os = 'Linux';
+  if (/Edg\//.test(ua)) browser = 'Edge';
+  else if (/OPR\//.test(ua)) browser = 'Opera';
+  else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+  else if (/Chrome\//.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//.test(ua)) browser = 'Firefox';
+  else if (/Safari\//.test(ua)) browser = 'Safari';
+  return { kind, os, browser, model: presModelHint || model };
+}
+function presRender() { if (UI.tab === 'set' && UI.sub === 'presence') render(); }
+function presWrite(force) {
+  if (!connected) return;
+  const t = now();
+  if (!force && t - presLast < 60000) return;
+  presLast = t;
+  const v = Object.assign(devInfo(), { name: lsGet('ps_devname') || '', seen: t });
+  if (presLoc) { v.lat = presLoc.lat; v.lng = presLoc.lng; }
+  if (presPlace) v.place = presPlace;
+  set(presRef(), v).then(() => { if (presErr) { presErr = false; presRender(); } }).catch(() => { presErr = true; presRender(); });
+}
+function presConnected() {
+  try { onDisconnect(presRef()).remove(); } catch (e) {}
+  presWrite(true);
+}
+async function presPlaceOf(p) {
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=ar&lat=' + p.lat + '&lon=' + p.lng);
+    if (!r.ok) return '';
+    const j = await r.json(), a = j.address || {};
+    return [a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county || a.state].filter(Boolean).join('، ');
+  } catch (e) { return ''; }
+}
+function askLocation() {
+  if (!navigator.geolocation) { presDenied = true; presRender(); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    presDenied = false;
+    presLoc = { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
+    presWrite(true);
+    presPlaceOf(presLoc).then(pl => { presPlace = pl; presWrite(true); });
+    presRender();
+  }, () => { presDenied = true; presRender(); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+function presenceOpen() { if (!presLoc && !presDenied) askLocation(); }
+function presSaveName() {
+  const el = $('pname');
+  lsSet('ps_devname', ((el && el.value) || '').trim());
+  presWrite(true);
+  presRender();
+}
+function presCard(x, t) {
+  const where = x.place || (x.lat != null ? x.lat + ', ' + x.lng : 'الموقع مش متاح');
+  const map = x.lat != null ? ` <a href="https://www.google.com/maps?q=${x.lat},${x.lng}" target="_blank" rel="noopener">الخريطة</a>` : '';
+  return `<div class="card"><div class="row"><b>${esc(x.name || x.kind || 'جهاز')}</b><span class="tag">${esc(x.kind || 'جهاز')}</span>${x.id === PRES_ID ? '<span class="tag on">الجهاز ده</span>' : ''}</div>` +
+    `<div class="mut">${esc([x.os, x.browser, x.model].filter(Boolean).join(' · '))}</div>` +
+    `<div class="mut">الموقع: ${esc(where)}${map}</div>` +
+    `<div class="mut">آخر نشاط: <span data-seen="${num(x.seen)}">${secAgo(t - num(x.seen))}</span></div></div>`;
+}
+function presenceBody() {
+  const t = now();
+  const list = PRESENCE.filter(x => t - num(x.seen) < 180000).sort((a, b) => ((b.id === PRES_ID) - (a.id === PRES_ID)) || (num(b.seen) - num(a.seen)));
+  let h = `<div class="sec full"><b>الأجهزة المتصلة الآن</b><span class="mut">${list.length} جهاز</span></div>`;
+  if (presErr) h += `<div class="card warn full"><span class="late">المتصلين مش شغال دلوقتي. اتأكد إن الـ Rules الجديدة اتنشرت في Firebase</span></div>`;
+  h += `<div class="card"><div class="row"><b>الجهاز ده</b></div>` +
+    `<div class="row"><span class="mut">اسم للجهاز (اختياري)</span><input id="pname" value="${esc(lsGet('ps_devname') || '')}" placeholder="مثلاً كاشير 1" style="flex:1"><button class="btn ghost" data-a="presName">حفظ</button></div>` +
+    (presLoc ? '' : `<div class="row"><span class="mut">${presDenied ? 'الموقع مش مسموح. اسمحله من إعدادات المتصفح' : 'اسمح بالموقع عشان يظهر مكان الجهاز'}</span><button class="btn ghost" data-a="presGeo">اسمح بالموقع</button></div>`) +
+    `</div>`;
+  list.forEach(x => { h += presCard(x, t); });
+  if (!list.length) h += `<div class="card mut full" style="text-align:center">مفيش أجهزة متصلة دلوقتي</div>`;
+  return h;
+}
+function presenceTick() {
+  const t = now();
+  document.querySelectorAll('[data-seen]').forEach(el => { el.textContent = secAgo(t - num(el.dataset.seen)); });
+  presWrite(false);
+}
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(['model']).then(v => { if (v && v.model) { presModelHint = v.model; presWrite(true); } }).catch(() => {});
+}
+onValue(ref(db, PRES_PATH), s => {
+  const v = s.val() || {};
+  PRESENCE = Object.entries(v).filter(([, x]) => x && typeof x === 'object').map(([id, x]) => Object.assign({ id }, x));
+  presRender();
+});
+
+/* ===== المساعد الذكي ===== */
+const AI_ENABLED = false;
+const AI_URL = '/api/assistant';
+const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '' };
+const AI_MODES = { PS4: [2, 4], PS5: [2, 3, 4] };
+const AI_PROMPT = `انت المساعد الذكي لتطبيق إدارة محل ألعاب (ABU AL-KHAIR Gaming Shop). بتتكلم بالعامية المصرية، وبشكل مختصر وواضح.
+- بتجاوب على أي سؤال عن المحل (الأجهزة، الأصناف، الأسعار، الإيراد، الجلسات، المصروفات، الإعدادات) بالاعتماد على "حالة المحل" اللي تحت. لو المعلومة مش موجودة قول إنك مش عارف، ومتخمنش أرقام.
+- لو المستخدم طلب تغيير، استخدم الأداة المناسبة. التطبيق هيعرض على المستخدم زرار "تنفيذ" أو "إلغاء"، فمتقولش إن التغيير اتعمل قبل ما يتنفذ فعلاً.
+- استخدم أسماء الأجهزة والأصناف زي ما هي في "حالة المحل". لو الاسم مش واضح اسأل سؤال واحد بس.
+- الفلوس بالجنيه المصري، والوقت بالدقايق. أي جلسة بتتنهي بتتسجل مدفوعة.
+- ممنوع أي حاجة خارج الأدوات دي (مفيش حذف أجهزة أو أصناف، ومفيش إعادة تعيين).
+- الردود قصيرة. لو المستخدم سأل عن أرقام، اديها بالظبط من البيانات.`;
+const AI_TOOLS = [
+  { name: 'start_session', description: 'ابدأ جلسة على جهاز فاضي. kind=open للوقت المفتوح، أو fixed لمدة محددة (بالدقايق minutes، أو بالمبلغ amount). mode: 2 ثنائي، 3 ثلاثي (PS5 بس)، 4 رباعي.', input_schema: { type: 'object', properties: { device: { type: 'string' }, kind: { type: 'string', enum: ['open', 'fixed'] }, mode: { type: 'integer', enum: [2, 3, 4] }, minutes: { type: 'integer' }, amount: { type: 'number' }, paid: { type: 'boolean' } }, required: ['device', 'kind', 'mode'] } },
+  { name: 'end_session', description: 'أنهي الجلسة الشغالة على جهاز. بتتسجل مدفوعة تلقائياً.', input_schema: { type: 'object', properties: { device: { type: 'string' } }, required: ['device'] } },
+  { name: 'change_mode', description: 'غيّر وضع جلسة شغالة (ثنائي/ثلاثي/رباعي) من دلوقتي.', input_schema: { type: 'object', properties: { device: { type: 'string' }, mode: { type: 'integer', enum: [2, 3, 4] } }, required: ['device', 'mode'] } },
+  { name: 'extend_session', description: 'زوّد وقت على جلسة بمدة محددة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, minutes: { type: 'integer' } }, required: ['device', 'minutes'] } },
+  { name: 'set_paid', description: 'علّم جلسة شغالة مدفوعة أو مش مدفوعة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, paid: { type: 'boolean' } }, required: ['device', 'paid'] } },
+  { name: 'add_order', description: 'أضف صنف أو طلب على جلسة شغالة. لو الصنف موجود في القايمة استخدم item، ولو طلب حر اكتب name وprice.', input_schema: { type: 'object', properties: { device: { type: 'string' }, item: { type: 'string' }, name: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' }, qty: { type: 'integer' } }, required: ['device'] } },
+  { name: 'remove_order', description: 'امسح آخر طلب بالاسم ده من جلسة شغالة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, item_name: { type: 'string' } }, required: ['device', 'item_name'] } },
+  { name: 'transfer_session', description: 'انقل جلسة شغالة من جهاز لجهاز تاني (لو التاني شغال بيتبدلوا).', input_schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] } },
+  { name: 'add_device', description: 'ضيف جهاز جديد للمحل.', input_schema: { type: 'object', properties: { name: { type: 'string' }, type: { type: 'string', enum: ['PS4', 'PS5'] }, rate_2: { type: 'number' }, rate_3: { type: 'number' }, rate_4: { type: 'number' } }, required: ['name', 'type', 'rate_2', 'rate_4'] } },
+  { name: 'set_device_rates', description: 'عدّل سعر الساعة لجهاز (ثنائي/ثلاثي/رباعي).', input_schema: { type: 'object', properties: { device: { type: 'string' }, rate_2: { type: 'number' }, rate_3: { type: 'number' }, rate_4: { type: 'number' } }, required: ['device'] } },
+  { name: 'add_item', description: 'ضيف صنف جديد لقايمة الأصناف.', input_schema: { type: 'object', properties: { name: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' } }, required: ['name', 'price'] } },
+  { name: 'update_item', description: 'عدّل سعر أو تكلفة صنف موجود.', input_schema: { type: 'object', properties: { item: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' } }, required: ['item'] } },
+  { name: 'add_expense', description: 'سجّل مصروف في المحاسبة.', input_schema: { type: 'object', properties: { name: { type: 'string' }, amount: { type: 'number' } }, required: ['name', 'amount'] } },
+  { name: 'close_day', description: 'اقفل اليوم دلوقتي (بيقفل جلسات اليوم المنتهية، ولازم مفيش جهاز شغال).', input_schema: { type: 'object', properties: {} } },
+  { name: 'set_settings', description: 'عدّل إعدادات عامة: دقايق التنبيه قبل انتهاء الوقت، وساعة بداية اليوم.', input_schema: { type: 'object', properties: { warn_minutes: { type: 'integer' }, day_start: { type: 'integer' } } } }
+];
+const aiNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, c => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).toLowerCase().replace(/[\s\-_]+/g, '');
+function aiPick(list, q, what) {
+  const n = aiNorm(q), all = list.filter(x => aiNorm(x.name));
+  if (!n) throw new Error('اكتب اسم ' + what);
+  let hit = all.filter(x => aiNorm(x.name) === n);
+  if (!hit.length) hit = all.filter(x => aiNorm(x.name).includes(n) || n.includes(aiNorm(x.name)));
+  if (hit.length === 1) return hit[0];
+  if (!hit.length) throw new Error('مش لاقي ' + what + ' اسمه "' + q + '". الموجود: ' + (all.map(x => x.name).join('، ') || 'مفيش'));
+  throw new Error('الاسم "' + q + '" بيطابق أكتر من ' + what + ': ' + hit.map(x => x.name).join('، ') + '. قول الاسم كامل');
+}
+const aiDev = q => aiPick(S.devices, q, 'الجهاز');
+const aiItem = q => aiPick(S.items, q, 'الصنف');
+const aiModeOk = (d, m) => (AI_MODES[d.type] || AI_MODES.PS4).includes(m);
+async function aiStartSession(i) {
+  const d = aiDev(i.device);
+  if (d.s) throw new Error('الجهاز ' + d.name + ' شغال دلوقتي');
+  const mode = Number(i.mode) || 2;
+  if (!aiModeOk(d, mode)) throw new Error('الوضع ده مش متاح على ' + d.type);
+  const rate = mode === 4 ? d.d4 : mode === 3 ? d.d3 : d.d2;
+  const fixed = i.kind === 'fixed';
+  let minutes = 60;
+  if (fixed) {
+    if (i.amount != null) {
+      if (!(rate > 0)) throw new Error('سعر الساعة للوضع ده مش متسجل، ضيفه من الإعدادات');
+      minutes = Math.max(1, Math.round(Number(i.amount) * 60 / rate));
+    } else minutes = Math.max(1, Math.round(Number(i.minutes) || 60));
+  }
+  const ok = await startSessionWith(d, { mode, fixed, minutes, payNow: !!i.paid, silent: true });
+  if (!ok) throw new Error('الجهاز ' + d.name + ' شغال من جهاز تاني دلوقتي');
+  return 'بدأت جلسة على ' + d.name + (fixed ? ' لمدة ' + minutes + ' دقيقة' : ' (وقت مفتوح)');
+}
+async function aiEndSession(i) {
+  const d = aiDev(i.device);
+  if (!d.s || d.s.ending) throw new Error('الجهاز ' + d.name + ' مفيهوش جلسة شغالة');
+  const res = await endSessionAt(d, d.s.sid, now());
+  if (!res || !res.committed) throw new Error('الجلسة اتغيرت من جهاز تاني، جرّب تاني');
+  return 'اتنهت جلسة ' + d.name + ' وتسجلت مدفوعة';
+}
+async function aiChangeMode(i) {
+  const d = aiDev(i.device), mode = Number(i.mode);
+  if (!d.s || d.s.ending) throw new Error('الجهاز ' + d.name + ' مفيهوش جلسة شغالة');
+  if (!aiModeOk(d, mode)) throw new Error('الوضع ده مش متاح على ' + d.type);
+  await changeMode(d, mode);
+  return 'اتغير وضع ' + d.name + ' لـ ' + ML(mode);
+}
+async function aiExtend(i) {
+  const d = aiDev(i.device);
+  if (!d.s || !d.s.fixed) throw new Error('الوقت الإضافي بيتطبق على الجلسة بمدة محددة بس');
+  const mins = Math.max(1, Math.round(Number(i.minutes) || 30));
+  const res = await tx('devices/' + d.id + '/session', cur => (!cur || cur.ending || !cur.fixed ? undefined : Object.assign({}, cur, { booked: num(cur.booked) + mins * MIN })));
+  if (!res || !res.committed) throw new Error('الجلسة اتغيرت، جرّب تاني');
+  return 'اتزودت ' + mins + ' دقيقة على ' + d.name;
+}
+async function aiSetPaid(i) {
+  const d = aiDev(i.device);
+  if (!d.s || d.s.ending) throw new Error('مفيش جلسة شغالة على ' + d.name);
+  const sid = d.s.sid, paid = !!i.paid;
+  const res = await tx('devices/' + d.id + '/session', cur => (!cur || cur.ending || cur.sid !== sid ? undefined : Object.assign({}, cur, { paid })));
+  if (!res || !res.committed) throw new Error('الجلسة اتغيرت، جرّب تاني');
+  return d.name + (paid ? ' اتعلّم مدفوع' : ' اتعلّم مش مدفوع');
+}
+async function aiAddOrder(i) {
+  const d = aiDev(i.device);
+  if (!d.s || d.s.ending) throw new Error('مفيش جلسة شغالة على ' + d.name);
+  const qty = Math.max(1, Math.round(Number(i.qty) || 1));
+  let order;
+  if (i.item) { const it = aiItem(i.item); order = { n: it.name, p: it.price, c: it.cost || 0, q: qty }; }
+  else {
+    const price = Number(i.price);
+    if (!(price > 0)) throw new Error('اكتب سعر الصنف');
+    order = { n: String(i.name || 'طلب').trim() || 'طلب', p: price, c: Number(i.cost) || 0, q: qty };
+  }
+  await addOrderRecord(d.id, order);
+  return 'اتضاف ' + order.n + ' × ' + qty + ' على ' + d.name;
+}
+async function aiRemoveOrder(i) {
+  const d = aiDev(i.device);
+  if (!d.s) throw new Error('مفيش جلسة شغالة على ' + d.name);
+  const q = aiNorm(i.item_name);
+  if (!q) throw new Error('اكتب اسم الطلب اللي هيتمسح');
+  const list = d.s.orders.slice().reverse();
+  const o = list.find(x => aiNorm(x.n) === q) || list.find(x => aiNorm(x.n).includes(q));
+  if (!o) throw new Error('مش لاقي طلب اسمه "' + i.item_name + '" على ' + d.name);
+  removeOrder(d, o.id);
+  return 'اتمسح ' + o.n + ' من ' + d.name;
+}
+async function aiTransfer(i) {
+  const from = aiDev(i.from), to = aiDev(i.to);
+  if (from.id === to.id) throw new Error('اختار جهازين مختلفين');
+  if (!from.s || from.s.ending) throw new Error('مفيش جلسة شغالة على ' + from.name);
+  await transferSession(from.id, to.id);
+  return 'اتنقلت الجلسة من ' + from.name + ' لـ ' + to.name;
+}
+async function aiAddDevice(i) {
+  const name = String(i.name || '').trim();
+  if (!name) throw new Error('اكتب اسم الجهاز');
+  if (S.devices.length >= MAX) throw new Error('وصلت للحد الأقصى ' + MAX + ' أجهزة');
+  if (S.devices.some(d => aiNorm(d.name) === aiNorm(name))) throw new Error('فيه جهاز اسمه ' + name + ' قبل كده');
+  const type = i.type === 'PS5' ? 'PS5' : 'PS4';
+  await set(R('devices/' + newKey()), { name, type, d2: num(i.rate_2), d3: type === 'PS5' ? num(i.rate_3) : 0, d4: num(i.rate_4) });
+  return 'اتضاف جهاز ' + name + ' (' + type + ')';
+}
+async function aiSetRates(i) {
+  const d = aiDev(i.device), ups = {};
+  if (i.rate_2 != null) ups.d2 = num(i.rate_2);
+  if (i.rate_3 != null && d.type === 'PS5') ups.d3 = num(i.rate_3);
+  if (i.rate_4 != null) ups.d4 = num(i.rate_4);
+  if (!Object.keys(ups).length) throw new Error('مفيش أسعار اتكتبت');
+  await update(R('devices/' + d.id), ups);
+  return 'اتعدلت أسعار ' + d.name;
+}
+async function aiAddItem(i) {
+  const name = String(i.name || '').trim(), price = Number(i.price);
+  if (!name || !(price > 0)) throw new Error('اكتب اسم الصنف وسعره');
+  await set(R('items/' + newKey()), { name, price, cost: Number(i.cost) || 0 });
+  return 'اتضاف صنف ' + name;
+}
+async function aiUpdateItem(i) {
+  const it = aiItem(i.item), ups = {};
+  if (i.price != null) ups.price = Number(i.price);
+  if (i.cost != null) ups.cost = Number(i.cost);
+  if (!Object.keys(ups).length) throw new Error('مفيش حاجة اتعدلت');
+  await update(R('items/' + it.id), ups);
+  return 'اتعدل صنف ' + it.name;
+}
+async function aiAddExpense(i) {
+  const name = String(i.name || '').trim(), amt = Number(i.amount);
+  if (!name || !(amt > 0)) throw new Error('اكتب اسم المصروف والمبلغ');
+  await set(R('expenses/' + newKey()), { t: now(), name, amt });
+  return 'اتسجل مصروف ' + name + ' بـ ' + amt + ' ج';
+}
+async function aiCloseDay() {
+  if (S.devices.some(d => d.s)) throw new Error('فيه جهاز شغال، أنهي الجلسات الأول');
+  const from = bizStart();
+  if (!S.history.some(x => x.t >= from)) throw new Error('مفيش جلسات تتقفل النهارده');
+  await closeDay('today');
+  return 'اتقفل اليوم';
+}
+async function aiSetSettings(i) {
+  const ups = {};
+  if (i.warn_minutes != null) ups.warn = Math.max(1, Math.round(Number(i.warn_minutes)));
+  if (i.day_start != null) ups.dayStart = Math.min(23, Math.max(0, Math.round(Number(i.day_start))));
+  if (!Object.keys(ups).length) throw new Error('مفيش إعدادات اتكتبت');
+  await update(R('settings'), ups);
+  return 'اتعدلت الإعدادات';
+}
+const AI_EXEC = { start_session: aiStartSession, end_session: aiEndSession, change_mode: aiChangeMode, extend_session: aiExtend, set_paid: aiSetPaid, add_order: aiAddOrder, remove_order: aiRemoveOrder, transfer_session: aiTransfer, add_device: aiAddDevice, set_device_rates: aiSetRates, add_item: aiAddItem, update_item: aiUpdateItem, add_expense: aiAddExpense, close_day: aiCloseDay, set_settings: aiSetSettings };
+function aiDescribe(name, i) {
+  i = i || {};
+  switch (name) {
+    case 'start_session': return 'ابدأ جلسة على ' + i.device + ' — ' + (i.kind === 'fixed' ? (i.amount != null ? 'بمبلغ ' + i.amount + ' ج' : 'لمدة ' + (i.minutes || 60) + ' دقيقة') : 'وقت مفتوح') + ' — ' + ML(Number(i.mode) || 2) + (i.paid ? ' — مدفوع' : '');
+    case 'end_session': return 'أنهي الجلسة على ' + i.device + ' وسجّلها مدفوعة';
+    case 'change_mode': return 'حوّل ' + i.device + ' لـ ' + ML(Number(i.mode));
+    case 'extend_session': return 'زوّد ' + (i.minutes || 30) + ' دقيقة على ' + i.device;
+    case 'set_paid': return i.paid ? 'علّم ' + i.device + ' كمدفوع' : 'علّم ' + i.device + ' كمش مدفوع';
+    case 'add_order': return 'أضف ' + (i.item || i.name || 'طلب') + ' × ' + (i.qty || 1) + ' على ' + i.device + (i.item ? '' : ' بسعر ' + i.price + ' ج');
+    case 'remove_order': return 'امسح ' + i.item_name + ' من ' + i.device;
+    case 'transfer_session': return 'انقل الجلسة من ' + i.from + ' لـ ' + i.to;
+    case 'add_device': return 'ضيف جهاز ' + i.name + ' (' + (i.type || 'PS4') + ')';
+    case 'set_device_rates': return 'عدّل أسعار ' + i.device;
+    case 'add_item': return 'ضيف صنف ' + i.name + ' بسعر ' + i.price + ' ج';
+    case 'update_item': return 'عدّل صنف ' + i.item;
+    case 'add_expense': return 'سجّل مصروف ' + i.name + ' بـ ' + i.amount + ' ج';
+    case 'close_day': return 'اقفل اليوم دلوقتي';
+    case 'set_settings': return 'عدّل الإعدادات';
+    default: return name;
+  }
+}
+function aiSnapshot() {
+  const t = now(), from = bizStart();
+  const today = S.history.filter(x => x.t >= from);
+  return {
+    now: fdt(t),
+    dayStartsAt: S.settings.dayStart + ':00',
+    warnMinutesBeforeEnd: S.settings.warn,
+    devices: S.devices.map(d => {
+      const base = { name: d.name, type: d.type, rates: { '2': d.d2, '3': d.type === 'PS5' ? d.d3 : null, '4': d.d4 } };
+      if (!d.s) return Object.assign(base, { status: 'فاضي' });
+      const s = d.s, cs = curSeg(s);
+      return Object.assign(base, {
+        status: s.ending ? 'بيتقفل' : 'شغال', mode: cs.mode, rate: cs.rate, startedAt: hm(s.start), fixed: s.fixed,
+        minutesPlayed: Math.round(billedMs(s, t) / MIN),
+        minutesLeft: s.fixed ? Math.max(0, Math.round((s.booked - (t - s.start)) / MIN)) : null,
+        paid: s.paid, orders: s.orders.map(o => ({ name: o.n, qty: o.q, price: o.p })), billedSoFar: totalOf(s, t)
+      });
+    }),
+    items: S.items.map(x => ({ name: x.name, price: x.price, cost: x.cost })),
+    today: { from: fdt(from), sessionsEnded: today.length, total: sumBy(today, x => x.tot), timeRevenue: sumBy(today, x => x.time), ordersRevenue: sumBy(today, x => x.ord) },
+    lastClosedDays: S.days.slice(-7).map(x => ({ at: fdt(x.at), sessions: x.n, total: x.tot })),
+    expensesThisMonthTotal: sumBy(S.expenses.filter(x => monthOf(x.t) === monthOf(t)), x => x.amt)
+  };
+}
+function aiSystem() { return AI_PROMPT + '\n\nحالة المحل دلوقتي (JSON):\n' + JSON.stringify(aiSnapshot()); }
+function aiTrim() {
+  let arr = AI.hist.slice(-24);
+  while (arr.length && !(arr[0].role === 'user' && typeof arr[0].content === 'string')) arr = arr.slice(1);
+  return arr;
+}
+function aiPushUser(content) {
+  const last = AI.hist[AI.hist.length - 1];
+  if (last && last.role === 'user') {
+    const a = typeof last.content === 'string' ? [{ type: 'text', text: last.content }] : last.content;
+    const b = typeof content === 'string' ? [{ type: 'text', text: content }] : content;
+    last.content = a.concat(b);
+  } else AI.hist.push({ role: 'user', content });
+}
+function aiFlushResults() {
+  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
+  if (!last || !Array.isArray(last.content)) return [];
+  const out = [];
+  last.content.filter(b => b.type === 'tool_use').forEach(b => {
+    const c = Object.values(AI.cards).find(x => x.toolUseId === b.id);
+    if (!c || c.answered) return;
+    c.answered = true;
+    if (c.state === 'pending') c.state = 'cancelled';
+    if (c.state === 'done') out.push({ type: 'tool_result', tool_use_id: b.id, content: 'تم التنفيذ: ' + c.result });
+    else if (c.state === 'error') out.push({ type: 'tool_result', tool_use_id: b.id, content: 'فشل التنفيذ: ' + c.result, is_error: true });
+    else out.push({ type: 'tool_result', tool_use_id: b.id, content: 'المستخدم ماوافقش على الإجراء ده' });
+  });
+  return out;
+}
+async function aiSend(text) {
+  text = String(text || '').trim();
+  if (!text || AI.busy) return;
+  if (Object.values(AI.cards).some(c => c.state === 'running')) return;
+  const box = $('aiIn');
+  if (box && box.value.trim() === text) box.value = '';
+  AI.busy = true; AI.err = '';
+  const results = aiFlushResults();
+  aiPushUser(results.length ? results.concat([{ type: 'text', text }]) : text);
+  AI.view.push({ type: 'user', text });
+  render();
+  try {
+    const res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify({ system: aiSystem(), tools: AI_TOOLS, messages: aiTrim() }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data && data.error && (data.error.message || data.error)) || ('خطأ ' + res.status));
+    const content = Array.isArray(data.content) ? data.content : [];
+    if (content.length) AI.hist.push({ role: 'assistant', content });
+    content.forEach(b => {
+      if (b.type === 'text' && b.text && b.text.trim()) AI.view.push({ type: 'bot', text: b.text });
+      if (b.type === 'tool_use') {
+        const cid = 'c' + (++AI.seq);
+        AI.cards[cid] = { cid, toolUseId: b.id, name: b.name, input: b.input || {}, state: 'pending', desc: aiDescribe(b.name, b.input || {}) };
+        AI.view.push({ type: 'card', cid });
+      }
+    });
+    if (!content.length) AI.err = 'المساعد ما ردّش، جرّب تاني';
+  } catch (e) {
+    AI.err = e.message || 'حصل خطأ، جرّب تاني';
+  }
+  AI.busy = false;
+  render();
+}
+async function aiConfirm(cid) {
+  const c = AI.cards[cid];
+  if (!c || c.state !== 'pending') return;
+  const fn = AI_EXEC[c.name];
+  if (!fn) { c.state = 'error'; c.result = 'الأمر ده مش مدعوم'; render(); return; }
+  c.state = 'running'; render();
+  try { c.result = await fn(c.input && typeof c.input === 'object' ? c.input : {}); c.state = 'done'; }
+  catch (e) { c.result = e.message || String(e); c.state = 'error'; }
+  render();
+}
+function aiCancel(cid) { const c = AI.cards[cid]; if (c && c.state === 'pending') { c.state = 'cancelled'; render(); } }
+function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.busy = false; render(); }
+function aiBody() {
+  const parts = AI.view.map(v => {
+    if (v.type === 'user') return `<div class="bub me">${esc(v.text)}</div>`;
+    if (v.type === 'bot') return `<div class="bub bot">${esc(v.text)}</div>`;
+    const c = AI.cards[v.cid];
+    if (!c) return '';
+    let act;
+    if (c.state === 'pending') act = `<button class="btn bt-money" data-a="aiConfirm" data-id="${c.cid}">تنفيذ</button><button class="btn ghost" data-a="aiCancel" data-id="${c.cid}">إلغاء</button>`;
+    else if (c.state === 'running') act = '<span class="mut">بينفّذ...</span>';
+    else if (c.state === 'done') act = `<span class="tag on">تم: ${esc(c.result)}</span>`;
+    else if (c.state === 'error') act = `<span class="tag" style="background:var(--bad);color:#fff">${esc(c.result)}</span>`;
+    else act = '<span class="mut">اتلغى</span>';
+    return `<div class="card-ai"><div class="mut">عاوز أعمل:</div><b>${esc(c.desc)}</b><div class="row">${act}</div></div>`;
+  }).join('');
+  const sugg = ['إيه الأجهزة الفاضية؟', 'إيراد النهارده كام؟', 'اقفل اليوم', 'أضف شاي 10 جنيه للأصناف'].map(t => `<button class="btn ghost" data-a="aiSuggest" data-text="${esc(t)}">${esc(t)}</button>`).join('');
+  return `<div class="card full ai"><div class="row"><b>المساعد</b><button class="btn ghost" data-a="aiClear">مسح المحادثة</button></div>` +
+    `<div class="chat" id="aiLog">${parts || '<div class="mut">اسألني أي حاجة عن المحل، أو قولي أعمل إيه (زي: ابدأ جلسة على الجهاز الأول ساعة)</div>'}</div>` +
+    (AI.err ? `<div class="late">${esc(AI.err)}</div>` : '') +
+    `<div class="sugg">${sugg}</div>` +
+    `<div class="row"><textarea id="aiIn" rows="2" placeholder="اكتب رسالتك..."></textarea><button class="btn" data-a="aiSend" ${AI.busy ? 'disabled' : ''}>${AI.busy ? '...' : 'إرسال'}</button></div></div>`;
+}
+
+/* ===== الإحصائيات ===== */
+const WDAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+const BUCKET_LABEL = { a: 'أقل من نص ساعة', b: 'من نص ساعة لساعة', c: 'من ساعة لساعتين', d: 'أكتر من ساعتين' };
+const PIE_COLORS = ['#d4af37', '#4da3ff', '#ff9f43', '#2fbf6b', '#a66bff', '#ff5b5b', '#26c6da', '#f5b041'];
+function addDaysT(t, n) { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
+function dm(t) { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+function durBucket(ms) { const m = ms / MIN; return m <= 30 ? 'a' : m <= 60 ? 'b' : m <= 120 ? 'c' : 'd'; }
+function normArr(a, n) { const arr = Array.isArray(a) ? a : Object.values(a || {}); const out = new Array(n).fill(0); for (let i = 0; i < n; i++) out[i] = num(arr[i]); return out; }
+function normItems(a) { const arr = Array.isArray(a) ? a : Object.values(a || {}); return arr.filter(x => x && typeof x === 'object').map(x => ({ n: String(x.n || ''), q: num(x.q), rev: num(x.rev), cost: num(x.cost) })); }
+function recItemsOf(a) { const arr = Array.isArray(a) ? a : Object.values(a || {}); return arr.filter(x => x && typeof x === 'object').map(x => ({ n: String(x.n || ''), q: num(x.q) || 1, p: num(x.p), c: num(x.c) })); }
+function aggStats(recs) {
+  const hours = new Array(24).fill(0), dur = { a: 0, b: 0, c: 0, d: 0 }, modes = {}, map = {};
+  let mins = 0;
+  recs.forEach(x => {
+    const ms = num(x.ms);
+    mins += ms / MIN;
+    hours[new Date(x.st || (x.t - ms)).getHours()] += 1;
+    dur[durBucket(ms)] += 1;
+    modes[x.mode] = (modes[x.mode] || 0) + 1;
+    (Array.isArray(x.items) ? x.items : []).forEach(i => {
+      const q = num(i.q) || 1, k = String(i.n || '');
+      const e = map[k] || (map[k] = { n: k, q: 0, rev: 0, cost: 0 });
+      e.q += q; e.rev += num(i.p) * q; e.cost += num(i.c) * q;
+    });
+  });
+  return { mins: Math.round(mins), hours, dur, modes, items: Object.values(map) };
+}
+function statsUnits(fromT, toT) {
+  const ds = S.settings.dayStart, units = [];
+  S.days.forEach(x => {
+    const bd = num(x.bd) || dayFrom(num(x.from) || num(x.at), ds);
+    if (bd < fromT || bd >= toT) return;
+    units.push({ bd, n: num(x.n), tot: num(x.tot), mins: num(x.mins), hours: normArr(x.hours, 24), dur: Object.assign({ a: 0, b: 0, c: 0, d: 0 }, x.dur || {}), modes: x.modes || {}, items: normItems(x.items) });
+  });
+  S.history.forEach(x => {
+    const bd = dayFrom(x.t, ds);
+    if (bd < fromT || bd >= toT) return;
+    const r = aggStats([x]);
+    units.push({ bd, n: 1, tot: num(x.tot), mins: r.mins, hours: r.hours, dur: r.dur, modes: r.modes, items: r.items });
+  });
+  return units;
+}
+function mergeDays(units) {
+  const m = new Map();
+  units.forEach(u => {
+    const d = m.get(u.bd) || { bd: u.bd, n: 0, tot: 0, mins: 0, hours: new Array(24).fill(0), dur: { a: 0, b: 0, c: 0, d: 0 }, modes: {}, items: {} };
+    d.n += u.n; d.tot += u.tot; d.mins += u.mins;
+    u.hours.forEach((v, i) => { d.hours[i] += v; });
+    Object.keys(d.dur).forEach(k => { d.dur[k] += num(u.dur[k]); });
+    Object.keys(u.modes).forEach(k => { d.modes[k] = (d.modes[k] || 0) + num(u.modes[k]); });
+    u.items.forEach(i => { const e = d.items[i.n] || (d.items[i.n] = { n: i.n, q: 0, rev: 0, cost: 0 }); e.q += i.q; e.rev += i.rev; e.cost += i.cost; });
+    m.set(u.bd, d);
+  });
+  return Array.from(m.values()).map(d => Object.assign(d, { items: Object.values(d.items) })).sort((a, b) => a.bd - b.bd);
+}
+function statsItemTotals(days) {
+  const map = {};
+  days.forEach(d => d.items.forEach(i => { const e = map[i.n] || (map[i.n] = { n: i.n, q: 0, rev: 0 }); e.q += i.q; e.rev += i.rev; }));
+  return Object.values(map).sort((a, b) => b.q - a.q || a.n.localeCompare(b.n));
+}
+function statsWeekdays(days) {
+  return WDAYS.map((name, w) => {
+    const ds = days.filter(d => d.n > 0 && new Date(d.bd).getDay() === w);
+    return { w, name, days: ds.length, avg: ds.length ? Math.round(sumBy(ds, d => d.tot) / ds.length) : 0 };
+  });
+}
+function statsWeeks(days, today) {
+  const rows = [];
+  for (let k = 0; k < 4; k++) {
+    const from = addDaysT(today, -7 * k - 6), to = addDaysT(today, -7 * k + 1);
+    const ds = days.filter(d => d.bd >= from && d.bd < to);
+    rows.push({ k, from, to, sess: sumBy(ds, d => d.n), tot: sumBy(ds, d => d.tot), best: ds.reduce((b, d) => (!b || d.tot > b.tot ? d : b), null) });
+  }
+  return rows;
+}
+function statsTips(c) {
+  if (c.sess < 10) return ['محتاج بيانات أكتر (أقل من 10 جلسات الشهر ده) عشان النصايح تبقى دقيقة.'];
+  const tips = [];
+  const known = c.wd.filter(x => x.days > 0);
+  if (known.length >= 3) {
+    const all = sumBy(known, x => x.avg * x.days) / sumBy(known, x => x.days);
+    const low = known.slice().sort((a, b) => a.avg - b.avg)[0];
+    if (low.avg < all * 0.75) tips.push(`يوم ${low.name} أضعف يوم عندك (متوسطه ${low.avg} ج). جرّب عرض أو باقة مخصوصة في اليوم ده عشان الناس تيجي.`);
+  }
+  const active = [];
+  c.hours.forEach((v, h) => { if (v > 0) active.push(h); });
+  if (active.length >= 3) {
+    const lo = active[0], hi = active[active.length - 1];
+    const avg = sumBy(c.hours.slice(lo, hi + 1), v => v) / (hi - lo + 1);
+    const runs = []; let cur = [];
+    for (let h = lo; h <= hi; h++) {
+      if (c.hours[h] < avg * 0.5) cur.push(h);
+      else { if (cur.length) runs.push(cur); cur = []; }
+    }
+    if (cur.length) runs.push(cur);
+    if (runs.length) {
+      const r = runs.slice().sort((a, b) => b.length - a.length)[0];
+      tips.push(r.length === 1
+        ? `الساعة ${pad(r[0])}:00 هادية نسبياً. عرض ساعة بسعر أقل في الوقت ده ممكن يجيب زباين.`
+        : `الساعات من ${pad(r[0])}:00 لحد ${pad(r[r.length - 1] + 1)}:00 هادية نسبياً. عرض ساعة بسعر أقل في الوقت ده ممكن يجيب زباين.`);
+    }
+  }
+  if (c.items.length && c.itemsQ >= 10) {
+    const top = c.items[0], share = top.q / c.itemsQ;
+    if (share >= 0.3) tips.push(`${top.n} أكتر صنف (${Math.round(share * 100)}% من الطلبات). ممكن تعمل عليه كومبو مع صنف تاني، أو تضيف نوع قريب منه بسعر مختلف.`);
+  }
+  const unused = S.items.filter(it => !c.items.some(x => x.n === it.name));
+  if (unused.length) tips.push(`الأصناف دي ماتطلبتش خالص الشهر ده: ${unused.map(x => x.name).join('، ')}. فكر تشيلها أو تعمل عليها عرض.`);
+  const bTop = ['a', 'b', 'c', 'd'].slice().sort((x, y) => c.dur[y] - c.dur[x])[0];
+  if (c.dur[bTop] / c.sess >= 0.4) {
+    if (bTop === 'a') tips.push('أغلب الجلسات أقل من نص ساعة. باقة ساعة بسعر مخفض ممكن تزود مدة الجلسة والإيراد.');
+    else if (bTop === 'c') tips.push('أغلب الجلسات من ساعة لساعتين. عرض ساعتين بسعر مميز ممكن يزود الإيراد.');
+    else if (bTop === 'd') tips.push('أغلب الجلسات أكتر من ساعتين. الزباين دي عايزة وقت، فحافظ عليها بعروض على الساعات الطويلة.');
+    else tips.push('أغلب الجلسات من نص ساعة لساعة. جرّب عرض ساعتين عشان يزودوا المدة.');
+  }
+  const mTop = Object.keys(c.modes).sort((x, y) => c.modes[y] - c.modes[x])[0];
+  if (mTop === '2' && c.modes['2'] / c.sess >= 0.7) tips.push('أغلب الجلسات ثنائي. جرّب تعرض الرباعي (أو الثلاثي لو عندك PS5) عشان الجلسات تكبر.');
+  return tips.length ? tips.slice(0, 6) : ['كل حاجة ماشية كويس، مفيش نصايح دلوقتي.'];
+}
+function pieSvg(slices) {
+  const total = sumBy(slices, x => x.value);
+  if (!total) return '';
+  let a = -Math.PI / 2, out = '';
+  slices.forEach((x, i) => {
+    const f = x.value / total, col = PIE_COLORS[i % PIE_COLORS.length];
+    if (f <= 0) return;
+    if (f >= 0.9999) { out += `<circle cx="100" cy="100" r="90" fill="${col}"/>`; return; }
+    const b = a + f * 2 * Math.PI;
+    const x1 = 100 + 90 * Math.cos(a), y1 = 100 + 90 * Math.sin(a), x2 = 100 + 90 * Math.cos(b), y2 = 100 + 90 * Math.sin(b);
+    out += `<path d="M100,100 L${x1.toFixed(2)},${y1.toFixed(2)} A90,90 0 ${f > 0.5 ? 1 : 0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${col}"/>`;
+    a = b;
+  });
+  return `<svg viewBox="0 0 200 200" width="170" height="170" role="img">${out}</svg>`;
+}
+function barRow(label, v, max, suffix) {
+  const w = max > 0 ? Math.round(v / max * 100) : 0;
+  return `<div class="brow"><span>${esc(label)}</span><div class="btrack"><div class="bfill" style="width:${w}%"></div></div><span class="bval">${v}${suffix || ''}</span></div>`;
+}
+function statsBody() {
+  const t = now(), ds = S.settings.dayStart, today = bizStart();
+  let mo = UI.smonth || monthOf(t);
+  if (!/^\d{4}-\d{2}$/.test(mo)) mo = monthOf(t);
+  const y = Number(mo.slice(0, 4)), m = Number(mo.slice(5, 7));
+  const mDays = mergeDays(statsUnits(new Date(y, m - 1, 1, ds).getTime(), new Date(y, m, 1, ds).getTime()));
+  const sess = sumBy(mDays, d => d.n), rev = sumBy(mDays, d => d.tot), mins = sumBy(mDays, d => d.mins);
+  const items = statsItemTotals(mDays), itemsQ = sumBy(items, i => i.q);
+  const hours = new Array(24).fill(0), dur = { a: 0, b: 0, c: 0, d: 0 }, modes = {};
+  mDays.forEach(d => {
+    d.hours.forEach((v, i) => { hours[i] += v; });
+    Object.keys(dur).forEach(k => { dur[k] += num(d.dur[k]); });
+    Object.keys(d.modes).forEach(k => { modes[k] = (modes[k] || 0) + num(d.modes[k]); });
+  });
+  const lastDays = mergeDays(statsUnits(addDaysT(today, -28), addDaysT(today, 1)));
+  const weeks = statsWeeks(lastDays, today), wd = statsWeekdays(lastDays);
+  const tips = statsTips({ sess, items, itemsQ, hours, dur, modes, wd });
+  const top = items[0], hMax = Math.max(0, ...hours);
+  const labels = ['الأسبوع ده', 'الأسبوع اللي فات', 'قبله بأسبوع', 'قبل 3 أسابيع'];
+  let h = `<div class="card full"><div class="row"><b>الإحصائيات</b><input type="month" id="stm" value="${mo}" style="flex:0 0 190px"></div></div>`;
+  h += `<div class="stats four full"><div class="st"><span>إيراد الشهر</span><b>${rev} ج</b></div><div class="st"><span>عدد الجلسات</span><b>${sess}</b></div>` +
+    `<div class="st"><span>متوسط الجلسة</span><b>${sess ? Math.round(mins / sess) : 0} دقيقة</b></div><div class="st"><span>أكتر صنف</span><b>${top ? esc(top.n) : '—'}</b></div></div>`;
+  h += `<div class="card full"><div class="row"><b>الأصناف (الشهر ده)</b><span class="mut">${itemsQ} طلب</span></div>`;
+  if (!items.length) h += `<div class="mut">مفيش طلبات متسجلة الشهر ده</div>`;
+  else {
+    const slices = items.slice(0, 7).map(i => ({ label: i.n, value: i.q }));
+    const rest = items.slice(7).reduce((a, i) => a + i.q, 0);
+    if (rest) slices.push({ label: 'باقي الأصناف', value: rest });
+    h += `<div class="pie">${pieSvg(slices)}<div class="legend">` +
+      slices.map((x, i) => `<div class="lg"><span class="dot" style="background:${PIE_COLORS[i % PIE_COLORS.length]}"></span><span>${esc(x.label)}</span><b>${Math.round(x.value / itemsQ * 100)}%</b><span class="mut">(${x.value})</span></div>`).join('') +
+      `</div></div>`;
+  }
+  if (sess && !items.length) h += `<div class="mut">تفاصيل الأصناف بتتسجل من دلوقتي، فالأرقام دي بتبدأ من النهاردة.</div>`;
+  h += `</div>`;
+  h += `<div class="card full"><div class="row"><b>الأسابيع الأخيرة</b></div>`;
+  weeks.forEach(w => {
+    h += `<div class="row mut"><span>${labels[w.k]} (${dm(w.from)} – ${dm(addDaysT(w.to, -1))}) · ${w.sess} جلسة</span><b>${w.tot} ج</b></div>`;
+    if (w.best) h += `<div class="mut">أحسن يوم: ${WDAYS[new Date(w.best.bd).getDay()]} بـ ${w.best.tot} ج</div>`;
+  });
+  h += `</div>`;
+  const wdKnown = wd.filter(x => x.days > 0).sort((a, b) => b.avg - a.avg);
+  h += `<div class="card full"><div class="row"><b>أيام الأسبوع (آخر 4 أسابيع)</b></div>`;
+  if (!wdKnown.length) h += `<div class="mut">مفيش بيانات كفاية</div>`;
+  else wdKnown.forEach(x => { h += barRow(x.name, x.avg, wdKnown[0].avg, ' ج'); });
+  h += `</div>`;
+  h += `<div class="card full"><div class="row"><b>الساعات (الشهر ده)</b></div>`;
+  const hrs = hours.map((v, i) => [i, v]).filter(x => x[1] > 0);
+  if (!hrs.length) h += `<div class="mut">مفيش بيانات ساعات</div>`;
+  else hrs.forEach(x => { h += barRow(pad(x[0]) + ':00', x[1], hMax, ''); });
+  h += `</div>`;
+  h += `<div class="card full"><div class="row"><b>الجلسات (الشهر ده)</b></div>`;
+  if (!sess) h += `<div class="mut">مفيش جلسات الشهر ده</div>`;
+  else {
+    Object.keys(BUCKET_LABEL).forEach(k => { h += barRow(BUCKET_LABEL[k], Math.round(dur[k] / sess * 100), 100, '%'); });
+    h += `<div class="mut" style="margin-top:8px">الوضع: ` + ['2', '3', '4'].map(k => `${ML(Number(k))} ${modes[k] ? Math.round(modes[k] / sess * 100) : 0}%`).join(' · ') + `</div>`;
+  }
+  h += `</div>`;
+  h += `<div class="card full"><div class="row"><b>نصايح</b></div>` + tips.map(x => `<div class="tip">• ${esc(x)}</div>`).join('') + `</div>`;
+  return h;
 }
 
 /* ===== الأحداث ===== */
@@ -847,7 +1499,14 @@ document.addEventListener('click', e => {
   const d = S.devices.find(x => x.id === id);
   switch (a) {
     case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; break;
-    case 'sub': UI.sub = id; break;
+    case 'sub': UI.sub = id; if (id === 'presence') presenceOpen(); break;
+    case 'presName': presSaveName(); break;
+    case 'presGeo': askLocation(); break;
+    case 'aiSend': aiSend($('aiIn') ? $('aiIn').value : ''); return;
+    case 'aiSuggest': aiSend(b.dataset.text); return;
+    case 'aiConfirm': aiConfirm(id); return;
+    case 'aiCancel': aiCancel(id); break;
+    case 'aiClear': aiClear(); break;
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
@@ -892,6 +1551,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'wm') set(R('settings/warn'), Math.max(1, num(t.value) || 5)).catch(failWrite);
   else if (t.id === 'mo') { UI.month = t.value; render(); }
+  else if (t.id === 'stm') { UI.smonth = t.value; render(); }
   else if (t.id === 'ds') { if (String(t.value).trim() !== '') set(R('settings/dayStart'), Math.min(23, Math.max(0, Math.floor(num(t.value))))).catch(failWrite); }
   else if (t.id && t.id.indexOf('et-') === 0) {
     const d = S.devices.find(x => x.id === t.id.slice(3));
@@ -909,6 +1569,7 @@ document.addEventListener('change', e => {
   else if (t.dataset && ['d2', 'd3', 'd4'].includes(t.dataset.rate) && t.dataset.id) set(R('devices/' + t.dataset.id + '/' + t.dataset.rate), num(t.value)).catch(failWrite);
 });
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend($('aiIn').value); return; }
   if (e.key !== 'Enter') return;
   const i = e.target.id || '';
   if (i === 'lp') { doLogin(); return; }
@@ -937,7 +1598,7 @@ function onData() {
   render();
   syncPush();
 }
-onValue(ref(db, '.info/connected'), s => { connected = s.val() === true; paintStatus(); if (!loaded) render(); });
+onValue(ref(db, '.info/connected'), s => { connected = s.val() === true; paintStatus(); if (!loaded) render(); if (connected) presConnected(); });
 onValue(ref(db, '.info/serverTimeOffset'), s => { offset = Math.round(num(s.val())); });
 onValue(R(), snap => { S = fromVal(snap.val()); loaded = true; loadErr = ''; onData(); }, err => {
   const txt = String((err && (err.code || err.message)) || '').toLowerCase();
@@ -946,6 +1607,7 @@ onValue(R(), snap => { S = fromVal(snap.val()); loaded = true; loadErr = ''; onD
 });
 render();
 setInterval(tick, 1000);
+setInterval(presenceTick, 1000);
 </script>
 </body>
 </html>
