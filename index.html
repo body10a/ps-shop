@@ -160,6 +160,9 @@ button:not(:disabled):active,a.btn:active{transform:scale(.955);filter:brightnes
 .ai-chip{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:94px;padding:13px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;font-size:13.5px;line-height:1.55;text-align:start;cursor:pointer}
 .ai-chip svg{color:var(--gold2)}
 .ai-chip:active{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.12)}
+.ai-setup input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;text-align:left}
+.ai-small{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--mut)}
+.ai-link{display:block;margin:16px auto 0;padding:6px 10px;border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
 .ai-err{margin:0 14px 6px;padding:9px 13px;border-radius:14px;font-size:13.5px;color:#ffc0b8;background:rgba(255,107,94,.12);border:1px solid rgba(255,107,94,.32);animation:aiIn .25s ease both}
 .ai-compose{flex:none;display:flex;align-items:flex-end;gap:6px;margin:6px 12px calc(12px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:28px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.1);transition:border-color .2s,box-shadow .2s}
 .ai-compose:focus-within{border-color:rgba(212,175,55,.62);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
@@ -267,7 +270,7 @@ async function hx(s) {
 
 function toList(obj, fn) {
   return Object.entries(obj && typeof obj === 'object' ? obj : {})
-    .filter(([, v]) => v && typeof v === 'object')
+    .filter(([id, v]) => /^[\w-]+$/.test(id) && v && typeof v === 'object')
     .map(([id, v]) => fn(id, v))
     .sort(byId);
 }
@@ -947,7 +950,7 @@ function settingsBody() {
 
 /* ===== الأجهزة المتصلة (المتصلين) ===== */
 const PRES_ID = (() => { let c = lsGet('ps_pid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); lsSet('ps_pid', c); } return c; })();
-const PRES_PATH = 'presence/' + SHOP;
+const PRES_PATH = 'shops/' + SHOP + '/presence';
 let PRESENCE = [], presLast = 0, presLoc = null, presPlace = '', presDenied = false, presErr = false, presModelHint = '';
 const presRef = () => ref(db, PRES_PATH + '/' + PRES_ID);
 const secAgo = ms => ms < 60000 ? 'قبل ' + Math.max(1, Math.floor(ms / 1000)) + ' ثانية' : 'قبل ' + Math.floor(ms / 60000) + ' دقيقة';
@@ -1014,8 +1017,9 @@ function presSaveName() {
   presRender();
 }
 function presCard(x, t) {
-  const where = x.place || (x.lat != null ? x.lat + ', ' + x.lng : 'الموقع مش متاح');
-  const map = x.lat != null ? ` <a href="https://www.google.com/maps?q=${x.lat},${x.lng}" target="_blank" rel="noopener">الخريطة</a>` : '';
+  const lat = Number(x.lat), lng = Number(x.lng), pos = x.lat != null && x.lng != null && isFinite(lat) && isFinite(lng);
+  const where = x.place || (pos ? lat + ', ' + lng : 'الموقع مش متاح');
+  const map = pos ? ` <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener">الخريطة</a>` : '';
   return `<div class="card"><div class="row"><b>${esc(x.name || x.kind || 'جهاز')}</b><span class="tag">${esc(x.kind || 'جهاز')}</span>${x.id === PRES_ID ? '<span class="tag on">الجهاز ده</span>' : ''}</div>` +
     `<div class="mut">${esc([x.os, x.browser, x.model].filter(Boolean).join(' · '))}</div>` +
     `<div class="mut">الموقع: ${esc(where)}${map}</div>` +
@@ -1025,7 +1029,7 @@ function presenceBody() {
   const t = now();
   const list = PRESENCE.filter(x => t - num(x.seen) < 180000).sort((a, b) => ((b.id === PRES_ID) - (a.id === PRES_ID)) || (num(b.seen) - num(a.seen)));
   let h = `<div class="sec full"><b>الأجهزة المتصلة الآن</b><span class="mut">${list.length} جهاز</span></div>`;
-  if (presErr) h += `<div class="card warn full"><span class="late">المتصلين مش شغال دلوقتي. اتأكد إن الـ Rules الجديدة اتنشرت في Firebase</span></div>`;
+  if (presErr) h += `<div class="card warn full"><span class="late">المتصلين مش شغال دلوقتي. اتأكد من الإنترنت وافتح الصفحة تاني</span></div>`;
   h += `<div class="card"><div class="row"><b>الجهاز ده</b></div>` +
     `<div class="row"><span class="mut">اسم للجهاز (اختياري)</span><input id="pname" value="${esc(lsGet('ps_devname') || '')}" placeholder="مثلاً كاشير 1" style="flex:1"><button class="btn ghost" data-a="presName">حفظ</button></div>` +
     (presLoc ? '' : `<div class="row"><span class="mut">${presDenied ? 'الموقع مش مسموح. اسمحله من إعدادات المتصفح' : 'اسمح بالموقع عشان يظهر مكان الجهاز'}</span><button class="btn ghost" data-a="presGeo">اسمح بالموقع</button></div>`) +
@@ -1046,12 +1050,14 @@ onValue(ref(db, PRES_PATH), s => {
   const v = s.val() || {};
   PRESENCE = Object.entries(v).filter(([, x]) => x && typeof x === 'object').map(([id, x]) => Object.assign({ id }, x));
   presRender();
-});
+}, () => { presErr = true; presRender(); });
 
 /* ===== المساعد الذكي ===== */
 const AI_ENABLED = true;
 const AI_URL = '/api/assistant';
-const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '', cont: 0, draft: '', stick: false };
+const AI_MODEL = 'claude-sonnet-5-6';
+const AI_KEY_LS = 'ps_ai_key';
+const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '', cont: 0, draft: '', stick: false, setup: false, keyDraft: '' };
 const AI_MODES = { PS4: [2, 4], PS5: [2, 3, 4] };
 const AI_PROMPT = `انت المساعد الذكي لتطبيق إدارة محل ألعاب (ABU AL-KHAIR Gaming Shop). بتتكلم بالعامية المصرية، بأسلوب ودود ومحترم، وبتفكر في الإجابة قبل ما تكتبها.
 
@@ -1343,6 +1349,55 @@ function aiStatsSummary() {
     adviceFromData: statsTips({ sess, items, itemsQ, hours, dur, modes, wd })
   };
 }
+function aiRequest() {
+  const key = lsGet(AI_KEY_LS);
+  const req = { instructions: AI_PROMPT, context: aiContext(), tools: AI_TOOLS, messages: aiTrim() };
+  if (!key) return fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify(Object.assign(req, { stream: true })) });
+  // the owner's own key, saved only on this device: ask Claude directly
+  const tools = req.tools.map((t, i) => (i === req.tools.length - 1 ? Object.assign({}, t, { cache_control: { type: 'ephemeral' } }) : t));
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 2048, stream: true, tools, messages: req.messages,
+      system: [{ type: 'text', text: req.instructions, cache_control: { type: 'ephemeral' } }, { type: 'text', text: req.context }] })
+  });
+}
+// what went wrong, in words the owner can act on; setup shows the key box
+function aiProblem(status, msg, direct) {
+  if (!direct && status === 404) return { text: 'ملف المساعد (api/assistant.js) مش مرفوع على الموقع.', setup: true };
+  if (!direct && status === 401 && msg === 'مش مسموح') return { text: 'قيمة SHOP_KEY في Vercel ناقصة أو مختلفة.', setup: true };
+  if (!direct && /ANTHROPIC_API_KEY/.test(msg)) return { text: 'مفتاح Anthropic مش متضاف في Vercel.', setup: true };
+  if (/credit balance|billing|purchase credits/i.test(msg)) return { text: 'رصيد Anthropic خلص أو لسه ماتضافش. ضيف رصيد من console.anthropic.com.' };
+  if (status === 401 || /invalid x-api-key/i.test(msg)) return { text: 'مفتاح Anthropic غلط أو اتلغى. انسخه كامل من console.anthropic.com.', setup: direct };
+  if (status === 403) return { text: 'المفتاح ده مش مسموح له يستخدم المساعد.', setup: direct };
+  if (status === 429) return { text: 'وصلت للحد المسموح في Anthropic. استنى دقيقة وجرّب تاني.' };
+  if (status >= 500) return { text: 'خدمة Claude مشغولة دلوقتي. جرّب بعد شوية.' };
+  return { text: msg || ('خطأ ' + status) };
+}
+function aiSetupHtml() {
+  const saved = !!lsGet(AI_KEY_LS);
+  return `<div class="ai-msg"><div class="ai-act ai-setup"><span class="ai-act-k">${saved ? 'المفتاح محتاج يتغيّر' : 'إعداد مرة واحدة'}</span>` +
+    `<div class="ai-act-t">الصق مفتاح Anthropic بتاعك والمساعد يشتغل على طول</div>` +
+    `<input id="aiKeyIn" type="password" dir="ltr" placeholder="sk-ant-..." autocomplete="off" value="${esc(AI.keyDraft)}">` +
+    `<div class="ai-act-b"><button class="ai-go" data-a="aiSaveKey">حفظ وجرّب</button></div>` +
+    `<p class="ai-small">المفتاح من console.anthropic.com. بيتحفظ على الموبايل ده بس، وأي حد يمسك الموبايل ممكن يطلّعه، فحط حد صرف في حسابك.</p>` +
+    (saved ? '' : '<p class="ai-small">أو الطريقة الأأمن: ارفع ملف <bdi>api/assistant.js</bdi> على GitHub واظبط Vercel (الخطوات في README).</p>') +
+    `</div></div>`;
+}
+function aiSaveKey() {
+  const el = $('aiKeyIn');
+  const key = String((el && el.value) || AI.keyDraft || '').trim();
+  if (!/^sk-ant-[\w-]{20,}$/.test(key)) { AI.err = 'المفتاح مش كامل. لازم يبدأ بـ sk-ant- وتنسخه كله.'; aiRefresh(); return; }
+  lsSet(AI_KEY_LS, key);
+  AI.keyDraft = ''; AI.setup = false; AI.err = '';
+  aiRetry();
+}
+function aiForgetKey() { lsDel(AI_KEY_LS); AI.err = ''; AI.setup = false; aiRefresh(); }
+function aiRetry() {
+  const last = AI.hist[AI.hist.length - 1];
+  if (!AI.busy && last && last.role === 'user') return aiRun();
+  aiRefresh();
+}
 async function aiStreamRead(res, onEvent) {
   const reader = res.body.getReader();
   const dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
@@ -1397,17 +1452,22 @@ async function aiSend(text, opts) {
   }
   const results = aiFlushResults();
   if (hidden && !text && !results.length) return;
-  AI.busy = true; AI.err = '';
   aiPushUser(results.length ? results.concat(text ? [{ type: 'text', text }] : []) : text);
   if (!hidden) AI.view.push({ type: 'user', text });
+  return aiRun();
+}
+async function aiRun() {
+  const direct = !!lsGet(AI_KEY_LS);
+  AI.busy = true; AI.err = ''; AI.setup = false;
   aiRefresh();
   const blocks = [];
   let stop = null;
   try {
-    const res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify({ instructions: AI_PROMPT, context: aiContext(), tools: AI_TOOLS, messages: aiTrim(), stream: true }) });
+    const res = await aiRequest();
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error((data && data.error && (data.error.message || data.error)) || ('خطأ ' + res.status));
+      const msg = (data && data.error && (data.error.message || data.error)) || '';
+      throw Object.assign(new Error(String(msg)), { status: res.status });
     }
     await aiStreamRead(res, (ev, d) => {
       if (ev === 'content_block_start') {
@@ -1437,11 +1497,14 @@ async function aiSend(text, opts) {
       } else if (ev === 'message_delta') {
         if (d.delta && d.delta.stop_reason) stop = d.delta.stop_reason;
       } else if (ev === 'error') {
+        if (d.error && d.error.type === 'overloaded_error') throw new Error('خدمة Claude مشغولة دلوقتي. جرّب بعد شوية.');
         throw new Error((d.error && d.error.message) || 'المساعد وقف بدري، جرّب تاني');
       }
     });
   } catch (e) {
-    AI.err = e.message || 'حصل خطأ، جرّب تاني';
+    const pr = e && e.status ? aiProblem(e.status, e.message, direct)
+      : { text: /failed to fetch|networkerror|load failed/i.test((e && e.message) || '') ? 'مفيش اتصال. اتأكد من الإنترنت وجرّب تاني.' : (e && e.message) || 'حصل خطأ، جرّب تاني' };
+    AI.err = pr.text; AI.setup = !!pr.setup;
   }
   const kept = [];
   blocks.forEach(b => {
@@ -1471,7 +1534,7 @@ async function aiConfirm(cid) {
   aiMaybeAuto();
 }
 function aiCancel(cid) { const c = AI.cards[cid]; if (c && c.state === 'pending') { c.state = 'cancelled'; aiRefresh(); aiMaybeAuto(); } }
-function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.busy = false; AI.cont = 0; aiRefresh(); }
+function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.setup = false; AI.keyDraft = ''; AI.busy = false; AI.cont = 0; aiRefresh(); }
 
 const AI_ICON = {
   spark: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M11 2.5l1.9 5.6 5.6 1.9-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9zM18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
@@ -1522,7 +1585,7 @@ function aiHelloHtml() {
     ['bulb', 'اقترحلي عرض يجيب زباين']
   ];
   return `<div class="ai-hello"><div class="ai-orb">${AI_ICON.spark}</div><h3>أهلاً! أقدر أساعدك في إيه؟</h3><p>اسألني أي حاجة عن المحل، أو قولي أعمل إيه</p>` +
-    `<div class="ai-cards">${chips.map(c => `<button class="ai-chip" data-a="aiSuggest" data-text="${esc(c[1])}">${AI_ICON[c[0]]}<span>${esc(c[1])}</span></button>`).join('')}</div></div>`;
+    `<div class="ai-cards">${chips.map(c => `<button class="ai-chip" data-a="aiSuggest" data-text="${esc(c[1])}">${AI_ICON[c[0]]}<span>${esc(c[1])}</span></button>`).join('')}</div>${lsGet(AI_KEY_LS) ? '<button class="ai-link" data-a="aiForgetKey">امسح المفتاح المحفوظ من الموبايل ده</button>' : ''}</div>`;
 }
 function aiLogHtml() {
   const parts = AI.view.map(v => {
@@ -1541,10 +1604,11 @@ function aiLogHtml() {
   const lastV = AI.view[AI.view.length - 1];
   const waiting = AI.busy && (!lastV || lastV.type === 'user' || (lastV.type === 'bot' && !lastV.text));
   if (!parts && !waiting) return aiHelloHtml();
-  return parts + (waiting ? `<div class="ai-msg ai-bot"><span class="ai-mini">${AI_ICON.spark}</span><div class="ai-b ai-typing" aria-label="بيكتب"><i></i><i></i><i></i></div></div>` : '');
+  return parts + (waiting ? `<div class="ai-msg ai-bot"><span class="ai-mini">${AI_ICON.spark}</span><div class="ai-b ai-typing" aria-label="بيكتب"><i></i><i></i><i></i></div></div>` : '') + (AI.setup && !AI.busy ? aiSetupHtml() : '');
 }
 function aiStatusHtml() {
   if (AI.busy) return '<i class="ai-st ai-busy"></i>بيكتب...';
+  if (AI.setup) return '<i class="ai-st ai-wait"></i>محتاج إعداد';
   if (Object.values(AI.cards).some(c => c.state === 'pending')) return '<i class="ai-st ai-wait"></i>مستني تأكيدك';
   return '<i class="ai-st"></i>جاهز يساعدك';
 }
@@ -1564,15 +1628,13 @@ function aiRefresh() {
   aiFabUpdate();
   if (!UI.aiOpen) return;
   const lg = $('aiLog');
-  if (lg) {
-    const top = lg.scrollTop, stick = AI.stick || lg.scrollHeight - top - lg.clientHeight < 90;
-    AI.stick = false;
-    lg.innerHTML = aiLogHtml();
-    lg.scrollTop = !AI.view.length ? 0 : stick ? lg.scrollHeight : top;
-  }
+  const top = lg ? lg.scrollTop : 0, stick = !!lg && (AI.stick || lg.scrollHeight - top - lg.clientHeight < 90);
+  AI.stick = false;
   const st = $('aiStatus'); if (st) st.innerHTML = aiStatusHtml();
   const er = $('aiErrBox'); if (er) er.innerHTML = AI.err ? `<div class="ai-err">${esc(AI.err)}</div>` : '';
   const sb = $('aiSendBox'); if (sb) { const h = aiSendBtn(); if (sb.dataset.h !== h) { sb.innerHTML = h; sb.dataset.h = h; } }
+  // the chat last, so scrolling to the end allows for the space the error line takes
+  if (lg) { lg.innerHTML = aiLogHtml(); lg.scrollTop = !AI.view.length ? 0 : stick ? lg.scrollHeight : top; }
 }
 function aiGrow(ta) {
   if (!ta || !ta.style) return;
@@ -1819,7 +1881,7 @@ function statsBody() {
 }
 
 /* ===== الأحداث ===== */
-document.addEventListener('input', e => { if (e.target && e.target.id === 'aiIn') aiGrow(e.target); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'aiIn') aiGrow(e.target); if (e.target && e.target.id === 'aiKeyIn') AI.keyDraft = e.target.value; });
 // tapping send must not take the keyboard away from the message box
 document.addEventListener('mousedown', e => { if (e.target && e.target.closest && e.target.closest('.ai-send')) e.preventDefault(); });
 window.addEventListener('scroll', aiPlaceFab, { passive: true });
@@ -1842,6 +1904,8 @@ document.addEventListener('click', e => {
     case 'aiOpen': aiOpenSheet(); return;
     case 'aiClose': aiCloseSheet(); return;
     case 'aiNoop': return;
+    case 'aiSaveKey': aiSaveKey(); return;
+    case 'aiForgetKey': aiForgetKey(); return;
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
@@ -1904,6 +1968,7 @@ document.addEventListener('change', e => {
   else if (t.dataset && ['d2', 'd3', 'd4'].includes(t.dataset.rate) && t.dataset.id) set(R('devices/' + t.dataset.id + '/' + t.dataset.rate), num(t.value)).catch(failWrite);
 });
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'aiKeyIn' && e.key === 'Enter') { e.preventDefault(); aiSaveKey(); return; }
   if (e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend($('aiIn').value); return; }
   if (e.key !== 'Enter') return;
   const i = e.target.id || '';
@@ -1935,7 +2000,15 @@ function onData() {
 }
 onValue(ref(db, '.info/connected'), s => { connected = s.val() === true; paintStatus(); if (!loaded) render(); if (connected) presConnected(); });
 onValue(ref(db, '.info/serverTimeOffset'), s => { offset = Math.round(num(s.val())); });
-onValue(R(), snap => { S = fromVal(snap.val()); loaded = true; loadErr = ''; onData(); }, err => {
+let dataSig = null, presSig = null;
+onValue(R(), snap => {
+  const v = snap.val() || {};
+  const sig = JSON.stringify(Object.assign({}, v, { presence: undefined })), pres = JSON.stringify(v.presence || null);
+  const onlyPresence = loaded && sig === dataSig && pres !== presSig;
+  dataSig = sig; presSig = pres;
+  if (onlyPresence) return; // only the connected-devices list changed: no redraw
+  S = fromVal(v); loaded = true; loadErr = ''; onData();
+}, err => {
   const txt = String((err && (err.code || err.message)) || '').toLowerCase();
   loadErr = txt.includes('permission') ? 'الداتا مقفولة. اتأكد إن الـ Rules اتنشرت (شوف README)' : 'حصل خطأ في تحميل الداتا: ' + (err && err.message);
   render();
