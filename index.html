@@ -104,87 +104,44 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .tip:last-child{border-bottom:0}
 button,.btn,.tab,a.btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.2,.9,.3,1),background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .2s ease,filter .2s ease}
 button:not(:disabled):active,a.btn:active{transform:scale(.955);filter:brightness(1.1)}
-.ai-fab{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:60;width:52px;height:52px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#1a1405;background:linear-gradient(135deg,#f9e7a3,#d4af37 55%,#a8842a);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55);transition:top .32s cubic-bezier(.2,.8,.2,1),transform .18s;animation:aiPop .45s cubic-bezier(.2,1.5,.4,1) backwards}
-.ai-fab::before{content:'';position:absolute;inset:-7px;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(212,175,55,.45) 45%,transparent 72%);animation:aiGlow 2.8s ease-in-out infinite}
-.ai-fab svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.ai-fab.ai-docked{transform:translateX(-58%) scale(.88)}
-.ai-fab.ai-docked svg{transform:translateX(11px)}
-.ai-fab.ai-docked:not(:disabled):active{transform:translateX(-45%) scale(.86)}
-.ai-fab:not(:disabled):active{transform:scale(.88)}
-.ai-dot{position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:#ff5b5b;border:2.5px solid #0b0b0c;animation:aiPing 1.4s ease-out infinite}
-.ai-sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,6,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:aiFade .25s ease both}
-.ai-panel{width:100%;max-width:560px;height:88vh;height:min(88dvh,760px);display:flex;flex-direction:column;overflow:hidden;border-radius:28px 28px 0 0;border:1px solid rgba(240,210,122,.18);border-bottom:0;background:linear-gradient(180deg,#211d14 0,#141416 200px);box-shadow:0 -24px 60px rgba(0,0,0,.6);animation:aiUp .38s cubic-bezier(.2,.9,.25,1) both}
-.ai-sheet.ai-closing{animation:aiOut .2s ease both}
-.ai-sheet.ai-closing .ai-panel{animation:aiDown .2s ease-in both}
-.ai-grip{flex:none;width:42px;height:5px;margin:9px auto 2px;border-radius:9px;background:rgba(255,255,255,.18)}
-.ai-top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
-.ai-ava{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:15px;color:#1a1405;background:linear-gradient(135deg,#f9e7a3,#d4af37 55%,#a8842a);box-shadow:0 6px 16px rgba(212,175,55,.3)}
-.ai-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
-.ai-title b{font-size:16px}
-.ai-title span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
-.ai-st{width:7px;height:7px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.16)}
-.ai-st.ai-busy,.ai-st.ai-wait{background:#f5b041;box-shadow:0 0 0 3px rgba(245,176,65,.18);animation:aiBeat 1s ease-in-out infinite}
-.ai-ib{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#d9d3c3;background:rgba(255,255,255,.07)}
-.ai-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px 14px 8px}
-.ai-msg{display:flex;align-items:flex-end;gap:8px;animation:aiIn .3s cubic-bezier(.2,.9,.25,1) both}
-.ai-msg.ai-bot{flex-direction:row-reverse;justify-content:flex-start}
-.ai-b{max-width:82%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-msg.ai-me .ai-b{border-bottom-right-radius:6px;color:#1a1405;font-weight:600;background:linear-gradient(135deg,#f3d680,#cfa42f)}
-.ai-msg.ai-bot .ai-b{border-bottom-left-radius:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07)}
-.ai-mini{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:10px;color:var(--gold2);background:rgba(212,175,55,.16)}
-.ai-mini svg{width:16px;height:16px}
-.ai-b.ai-live::after{content:'';display:inline-block;width:7px;height:15px;margin-inline-start:4px;vertical-align:-2px;border-radius:2px;background:var(--gold2);animation:aiBeat .9s ease-in-out infinite}
-.ai-typing{display:flex;gap:5px;padding:16px}
-.ai-typing i{width:7px;height:7px;border-radius:50%;background:var(--gold2);animation:aiDots 1.1s ease-in-out infinite}
-.ai-typing i:nth-child(2){animation-delay:.16s}
-.ai-typing i:nth-child(3){animation-delay:.32s}
-.ai-act{flex:1;padding:14px;border-radius:22px;border:1px solid rgba(212,175,55,.36);background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(212,175,55,.04))}
-.ai-act.ai-s-done{border-color:rgba(53,208,127,.36);background:rgba(53,208,127,.08)}
-.ai-act.ai-s-error{border-color:rgba(255,107,94,.4);background:rgba(255,107,94,.08)}
-.ai-act.ai-s-cancelled{opacity:.6}
-.ai-act-k{font-size:12px;color:var(--gold2)}
-.ai-act-t{margin:4px 0 12px;font-size:15.5px;font-weight:700;line-height:1.6}
-.ai-act-b{display:flex;align-items:center;gap:9px}
-.ai-go,.ai-no{padding:12px 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer}
-.ai-go{flex:2;border:0;color:#fff;font-weight:800;background:linear-gradient(135deg,#3bcd7b,#1f8f52);box-shadow:0 6px 16px rgba(59,205,123,.26)}
-.ai-no{flex:1;color:#d9d3c3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11)}
-.ai-note{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
-.ai-note.ai-ok{color:#6fe3a5}
-.ai-note.ai-bad{color:#ff9b91}
-.ai-hello{margin:auto 0;padding:6px 0 4px;text-align:center;animation:aiIn .35s ease both}
-.ai-orb{width:72px;height:72px;margin:0 auto 16px;display:grid;place-items:center;border-radius:26px;color:#1a1405;background:linear-gradient(135deg,#f9e7a3,#d4af37 55%,#8f6f1d);box-shadow:0 0 0 10px rgba(212,175,55,.07),0 14px 34px rgba(212,175,55,.3);animation:aiFloat 3.4s ease-in-out infinite}
-.ai-orb svg{width:34px;height:34px}
-.ai-hello h3{margin:0 0 4px;font-size:18px}
-.ai-hello p{margin:0 0 18px;font-size:13.5px;color:var(--mut)}
-.ai-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ai-chip{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:94px;padding:13px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;font-size:13.5px;line-height:1.55;text-align:start;cursor:pointer}
-.ai-chip svg{color:var(--gold2)}
-.ai-chip:active{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.12)}
-.ai-setup input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;text-align:left}
-.ai-small{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--mut)}
-.ai-link{display:block;margin:16px auto 0;padding:6px 10px;border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
-.ai-err{margin:0 14px 6px;padding:9px 13px;border-radius:14px;font-size:13.5px;color:#ffc0b8;background:rgba(255,107,94,.12);border:1px solid rgba(255,107,94,.32);animation:aiIn .25s ease both}
-.ai-compose{flex:none;display:flex;align-items:flex-end;gap:6px;margin:6px 12px calc(12px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:28px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.1);transition:border-color .2s,box-shadow .2s}
-.ai-compose:focus-within{border-color:rgba(212,175,55,.62);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
-.ai-compose textarea{flex:1;min-width:0;height:44px;max-height:120px;margin:0;padding:10px 14px;resize:none;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;line-height:1.5}
-.ai-compose>span{flex:none;display:flex}
-.ai-send{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#1a1405;background:linear-gradient(135deg,#f9e7a3,#d4af37);box-shadow:0 6px 16px rgba(212,175,55,.3)}
-.ai-send:disabled{opacity:.75;cursor:default}
-.ai-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(26,20,5,.22);border-top-color:#1a1405;animation:aiRot .7s linear infinite}
-.ai-spin.ai-gold{border-color:rgba(240,210,122,.25);border-top-color:var(--gold2)}
-@keyframes aiUp{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
-@keyframes aiDown{to{transform:translateY(80px);opacity:0}}
-@keyframes aiFade{from{opacity:0}to{opacity:1}}
-@keyframes aiOut{to{opacity:0}}
-@keyframes aiIn{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-@keyframes aiPop{from{transform:scale(.3);opacity:0}}
-@keyframes aiGlow{0%,100%{opacity:.4;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes aiPing{0%{box-shadow:0 0 0 0 rgba(255,91,91,.7)}100%{box-shadow:0 0 0 9px rgba(255,91,91,0)}}
-@keyframes aiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes aiDots{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
-@keyframes aiBeat{50%{opacity:.3}}
-@keyframes aiRot{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.ai-sheet,.ai-panel,.ai-msg,.ai-hello,.ai-orb,.ai-fab,.ai-fab::before,.ai-dot{animation:none!important}}
+
+/* ===== التصميم الجديد ===== */
+body::before{content:'';position:fixed;inset:-30% -20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 28% at 25% 20%,rgba(212,175,55,.20),transparent 70%),radial-gradient(34% 26% at 80% 75%,rgba(240,210,122,.11),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.brand{flex-direction:row;direction:ltr;justify-content:space-between;gap:14px;border:0;padding:6px 2px}
+.brand .logo{width:68px;height:68px;border-radius:20px;animation:halo 3s ease-in-out infinite}
+.brand .bsub{flex-direction:column-reverse;align-items:flex-end;gap:6px}
+#app>nav.tabs:first-of-type{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;max-width:560px;margin:0 auto;z-index:40;border-radius:26px;padding:6px;background:rgba(21,21,23,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(212,175,55,.35);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.18)}
+#app>nav.tabs:first-of-type .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:8px 2px;border-radius:20px}
+#app>nav.tabs:first-of-type .tab::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tab[data-id=main]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 015 5l-1 5a2.500 2.500 0 01-4.500 1L15 16H9l-1.500 2A2.500 2.500 0 013 17l-1-5a5 5 0 015-5z'/%3E%3C/svg%3E")}
+.tab[data-id=acc]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h15a3 3 0 013 3v9a2 2 0 01-2 2H5a2 2 0 01-2-2zm12 6v3h6v-3zM5 3h12v2H5z'/%3E%3C/svg%3E")}
+.tab[data-id=set]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h9v2H3zm13-2h2v2h3v2h-3v2h-2zM3 11h3V9h2v6H6v-2H3zm7 0h11v2H10zM3 17h11v2H3zm13-2h2v2h3v2h-3v2h-2z'/%3E%3C/svg%3E")}
+.tab[data-id=stats]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 11h4v10H4zm6-8h4v18h-4zm6 5h4v13h-4z'/%3E%3C/svg%3E")}
+.tab.act{box-shadow:0 0 18px rgba(212,175,55,.65)}
+.card,.st{background:linear-gradient(160deg,#1d1c1a,var(--card) 55%);border-color:rgba(212,175,55,.2);border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.st{box-shadow:0 0 16px rgba(212,175,55,.12),inset 0 1px 0 rgba(240,210,122,.18)}
+.st b{font-size:22px;text-shadow:0 0 14px rgba(240,210,122,.55)}
+.grid{grid-template-columns:1fr 1fr;gap:10px}
+.grid>*{grid-column:1/-1}
+.grid>.dev{order:-1;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.grid>.dev.run{order:-2}
+.grid>.dev.free:not(:has(select)){grid-column:auto;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.grid>.dev.free .btn{width:100%}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.grid>.dev.run{border:2px solid transparent;background:linear-gradient(160deg,#211d12,var(--card) 60%) padding-box,conic-gradient(from var(--a),#3a3218,var(--gold2),var(--gold),#3a3218 45%,#3a3218) border-box;animation:spin 3.5s linear infinite,glow 2.4s ease-in-out infinite}
+.grid>.dev.over{background:linear-gradient(160deg,#2a1513,var(--card) 60%) padding-box,conic-gradient(from var(--a),#4a1d18,var(--red),#ffb0a8,#4a1d18 45%,#4a1d18) border-box;animation:spin 1.6s linear infinite,alarm 1.2s ease-in-out infinite}
+.dev .timer{font-size:44px;text-shadow:0 0 20px currentColor}
+.btn{border-radius:999px}
+.btn:not(.ghost):not(:disabled){box-shadow:0 0 14px rgba(212,175,55,.28)}
+button{transition:transform .15s,box-shadow .25s,filter .2s}
+button:active:not(:disabled){transform:scale(.95);filter:brightness(1.15)}
+@keyframes spin{to{--a:360deg}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px rgba(212,175,55,.2)}50%{box-shadow:0 0 28px rgba(212,175,55,.5)}}
+@keyframes alarm{0%,100%{box-shadow:0 0 10px rgba(255,107,94,.3)}50%{box-shadow:0 0 30px rgba(255,107,94,.75)}}
+@keyframes halo{0%,100%{box-shadow:0 0 10px rgba(212,175,55,.3)}50%{box-shadow:0 0 28px rgba(240,210,122,.75)}}
+@keyframes drift{to{transform:translate(5%,4%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before,.brand .logo,.grid>.dev{animation:none!important}}
 </style>
 </head>
 <body>
@@ -193,8 +150,6 @@ button:not(:disabled):active,a.btn:active{transform:scale(.955);filter:brightnes
 <div id="app"><div class="card mut">جاري التحميل...</div></div>
 </div>
 <div id="modalHost"></div>
-<div id="aiFabBox"></div>
-<div id="aiSheetBox"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, update, push, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -891,7 +846,6 @@ function endModalHTML(d) {
 function renderModal() {
   const host = $('modalHost');
   if (!host) return;
-  aiSync();
   const d = UI.end ? S.devices.find(x => x.id === UI.end && x.s && !x.s.ending && x.s.sid === UI.endSid) : null;
   if (!d) { if (host.innerHTML) host.innerHTML = ''; return; }
   host.innerHTML = endModalHTML(d);
@@ -950,6 +904,7 @@ function settingsBody() {
 
 /* ===== الأجهزة المتصلة (المتصلين) ===== */
 const PRES_ID = (() => { let c = lsGet('ps_pid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); lsSet('ps_pid', c); } return c; })();
+try { localStorage.removeItem('ps_ai_key'); } catch (e) {}
 const PRES_PATH = 'shops/' + SHOP + '/presence';
 let PRESENCE = [], presLast = 0, presLoc = null, presPlace = '', presDenied = false, presErr = false, presModelHint = '';
 const presRef = () => ref(db, PRES_PATH + '/' + PRES_ID);
@@ -1051,635 +1006,6 @@ onValue(ref(db, PRES_PATH), s => {
   PRESENCE = Object.entries(v).filter(([, x]) => x && typeof x === 'object').map(([id, x]) => Object.assign({ id }, x));
   presRender();
 }, () => { presErr = true; presRender(); });
-
-/* ===== المساعد الذكي ===== */
-const AI_ENABLED = true;
-const AI_URL = '/api/assistant';
-const AI_MODEL = 'claude-sonnet-5-6';
-const AI_KEY_LS = 'ps_ai_key';
-const AI = { hist: [], view: [], cards: {}, seq: 0, busy: false, err: '', cont: 0, draft: '', stick: false, setup: false, keyDraft: '' };
-const AI_MODES = { PS4: [2, 4], PS5: [2, 3, 4] };
-const AI_PROMPT = `انت المساعد الذكي لتطبيق إدارة محل ألعاب (ABU AL-KHAIR Gaming Shop). بتتكلم بالعامية المصرية، بأسلوب ودود ومحترم، وبتفكر في الإجابة قبل ما تكتبها.
-
-مصادر المعلومات:
-- "حالة المحل" اللي تحت بيانات حقيقية ومحدّثة: الأجهزة والجلسات الشغالة، والأصناف، ومبيعات النهارده، وآخر الأيام المقفولة.
-- "thisMonth" إحصاءات الشهر الحالي، و"lastFourWeeks" آخر 4 أسابيع، و"weekdayAverages" متوسط الإيراد لكل يوم في الأسبوع، و"adviceFromData" ملاحظات محسوبة من الأرقام.
-- استخدم الأرقام دي كمصدر وحيد، ومتخمنش أي رقم. لو المعلومة مش موجودة قول ده بوضوح واقترح إزاي تتعرف عليها.
-
-طريقة الرد:
-- لو سؤال عن أرقام: جاوب بالرقم الأول، وبعدين سطر أو سطرين يوضحوا الصورة (أعلى أو أقل حاجة، أو مقارنة بالأسبوع اللي فات).
-- لو طلب نصيحة (زيادة زباين، عرض، صنف جديد، تسعير): ابدأ بالملاحظة من الأرقام، وبعدين اقترح من 2 لـ 3 خطوات عملية، ولكل خطوة سبب واحد قصير.
-- لو سؤال عام مش عن المحل: جاوب باختصار ومفيد.
-- اكتب الإجابة كاملة في المرة الواحدة، ومتقطعهاش، ومتكررش نفس الكلام. ومتكتبش عناوين كبيرة. استخدم قائمة قصيرة لما يكون فيه أكتر من حاجة.
-
-تنفيذ الأوامر:
-- لو المستخدم طلب تغيير (ابدأ أو أنهي جلسة، غيّر الوضع، زوّد وقت، طلب، سعر، جهاز، صنف، مصروف، إعدادات، اقفل اليوم)، استخدم الأداة المناسبة. التطبيق بيعرض على المستخدم زرار "تنفيذ" أو "إلغاء"، فمتقولش إن التغيير اتعمل قبل ما يتنفذ.
-- حوّل الكلام لأرقام: ساعة = 60 دقيقة، ونص ساعة = 30، وساعتين = 120. ولو قال مبلغ بالجنيه استخدم amount.
-- استخدم أسماء الأجهزة والأصناف زي ما هي في "حالة المحل". لو فيه أكتر من اسم ممكن يقصدهم اسأل سؤال واحد بس.
-- بعد ما النتيجة توصلك، اكتب تأكيد قصير (جملة أو اتنين) بالنتيجة، ومتعيدش تنفيذ الأمر.
-- ممنوع أي حاجة خارج الأدوات دي: مفيش حذف أجهزة أو أصناف، ومفيش إعادة تعيين للنظام.
-- الفلوس بالجنيه المصري، والوقت بالدقايق. أي جلسة بتتنهي بتتسجل مدفوعة تلقائياً.`;
-const AI_TOOLS = [
-  { name: 'start_session', description: 'ابدأ جلسة على جهاز فاضي. kind=open للوقت المفتوح، أو fixed لمدة محددة (بالدقايق minutes، أو بالمبلغ amount). mode: 2 ثنائي، 3 ثلاثي (PS5 بس)، 4 رباعي.', input_schema: { type: 'object', properties: { device: { type: 'string' }, kind: { type: 'string', enum: ['open', 'fixed'] }, mode: { type: 'integer', enum: [2, 3, 4] }, minutes: { type: 'integer' }, amount: { type: 'number' }, paid: { type: 'boolean' } }, required: ['device', 'kind', 'mode'] } },
-  { name: 'end_session', description: 'أنهي الجلسة الشغالة على جهاز. بتتسجل مدفوعة تلقائياً.', input_schema: { type: 'object', properties: { device: { type: 'string' } }, required: ['device'] } },
-  { name: 'change_mode', description: 'غيّر وضع جلسة شغالة (ثنائي/ثلاثي/رباعي) من دلوقتي.', input_schema: { type: 'object', properties: { device: { type: 'string' }, mode: { type: 'integer', enum: [2, 3, 4] } }, required: ['device', 'mode'] } },
-  { name: 'extend_session', description: 'زوّد وقت على جلسة بمدة محددة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, minutes: { type: 'integer' } }, required: ['device', 'minutes'] } },
-  { name: 'set_paid', description: 'علّم جلسة شغالة مدفوعة أو مش مدفوعة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, paid: { type: 'boolean' } }, required: ['device', 'paid'] } },
-  { name: 'add_order', description: 'أضف صنف أو طلب على جلسة شغالة. لو الصنف موجود في القايمة استخدم item، ولو طلب حر اكتب name وprice.', input_schema: { type: 'object', properties: { device: { type: 'string' }, item: { type: 'string' }, name: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' }, qty: { type: 'integer' } }, required: ['device'] } },
-  { name: 'remove_order', description: 'امسح آخر طلب بالاسم ده من جلسة شغالة.', input_schema: { type: 'object', properties: { device: { type: 'string' }, item_name: { type: 'string' } }, required: ['device', 'item_name'] } },
-  { name: 'transfer_session', description: 'انقل جلسة شغالة من جهاز لجهاز تاني (لو التاني شغال بيتبدلوا).', input_schema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] } },
-  { name: 'add_device', description: 'ضيف جهاز جديد للمحل.', input_schema: { type: 'object', properties: { name: { type: 'string' }, type: { type: 'string', enum: ['PS4', 'PS5'] }, rate_2: { type: 'number' }, rate_3: { type: 'number' }, rate_4: { type: 'number' } }, required: ['name', 'type', 'rate_2', 'rate_4'] } },
-  { name: 'set_device_rates', description: 'عدّل سعر الساعة لجهاز (ثنائي/ثلاثي/رباعي).', input_schema: { type: 'object', properties: { device: { type: 'string' }, rate_2: { type: 'number' }, rate_3: { type: 'number' }, rate_4: { type: 'number' } }, required: ['device'] } },
-  { name: 'add_item', description: 'ضيف صنف جديد لقايمة الأصناف.', input_schema: { type: 'object', properties: { name: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' } }, required: ['name', 'price'] } },
-  { name: 'update_item', description: 'عدّل سعر أو تكلفة صنف موجود.', input_schema: { type: 'object', properties: { item: { type: 'string' }, price: { type: 'number' }, cost: { type: 'number' } }, required: ['item'] } },
-  { name: 'add_expense', description: 'سجّل مصروف في المحاسبة.', input_schema: { type: 'object', properties: { name: { type: 'string' }, amount: { type: 'number' } }, required: ['name', 'amount'] } },
-  { name: 'close_day', description: 'اقفل اليوم دلوقتي (بيقفل جلسات اليوم المنتهية، ولازم مفيش جهاز شغال).', input_schema: { type: 'object', properties: {} } },
-  { name: 'set_settings', description: 'عدّل إعدادات عامة: دقايق التنبيه قبل انتهاء الوقت، وساعة بداية اليوم.', input_schema: { type: 'object', properties: { warn_minutes: { type: 'integer' }, day_start: { type: 'integer' } } } }
-];
-const aiNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, c => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).toLowerCase().replace(/[\s\-_]+/g, '');
-function aiPick(list, q, what) {
-  const n = aiNorm(q), all = list.filter(x => aiNorm(x.name));
-  if (!n) throw new Error('اكتب اسم ' + what);
-  let hit = all.filter(x => aiNorm(x.name) === n);
-  if (!hit.length) hit = all.filter(x => aiNorm(x.name).includes(n) || n.includes(aiNorm(x.name)));
-  if (hit.length === 1) return hit[0];
-  if (!hit.length) throw new Error('مش لاقي ' + what + ' اسمه "' + q + '". الموجود: ' + (all.map(x => x.name).join('، ') || 'مفيش'));
-  throw new Error('الاسم "' + q + '" بيطابق أكتر من ' + what + ': ' + hit.map(x => x.name).join('، ') + '. قول الاسم كامل');
-}
-const aiDev = q => aiPick(S.devices, q, 'الجهاز');
-const aiItem = q => aiPick(S.items, q, 'الصنف');
-const aiModeOk = (d, m) => (AI_MODES[d.type] || AI_MODES.PS4).includes(m);
-async function aiStartSession(i) {
-  const d = aiDev(i.device);
-  if (d.s) throw new Error('الجهاز ' + d.name + ' شغال دلوقتي');
-  const mode = Number(i.mode) || 2;
-  if (!aiModeOk(d, mode)) throw new Error('الوضع ده مش متاح على ' + d.type);
-  const rate = mode === 4 ? d.d4 : mode === 3 ? d.d3 : d.d2;
-  const fixed = i.kind === 'fixed';
-  let minutes = 60;
-  if (fixed) {
-    if (i.amount != null) {
-      if (!(rate > 0)) throw new Error('سعر الساعة للوضع ده مش متسجل، ضيفه من الإعدادات');
-      minutes = Math.max(1, Math.round(Number(i.amount) * 60 / rate));
-    } else minutes = Math.max(1, Math.round(Number(i.minutes) || 60));
-  }
-  const ok = await startSessionWith(d, { mode, fixed, minutes, payNow: !!i.paid, silent: true });
-  if (!ok) throw new Error('الجهاز ' + d.name + ' شغال من جهاز تاني دلوقتي');
-  return 'بدأت جلسة على ' + d.name + (fixed ? ' لمدة ' + minutes + ' دقيقة' : ' (وقت مفتوح)');
-}
-async function aiEndSession(i) {
-  const d = aiDev(i.device);
-  if (!d.s || d.s.ending) throw new Error('الجهاز ' + d.name + ' مفيهوش جلسة شغالة');
-  const res = await endSessionAt(d, d.s.sid, now());
-  if (!res || !res.committed) throw new Error('الجلسة اتغيرت من جهاز تاني، جرّب تاني');
-  return 'اتنهت جلسة ' + d.name + ' وتسجلت مدفوعة';
-}
-async function aiChangeMode(i) {
-  const d = aiDev(i.device), mode = Number(i.mode);
-  if (!d.s || d.s.ending) throw new Error('الجهاز ' + d.name + ' مفيهوش جلسة شغالة');
-  if (!aiModeOk(d, mode)) throw new Error('الوضع ده مش متاح على ' + d.type);
-  await changeMode(d, mode);
-  return 'اتغير وضع ' + d.name + ' لـ ' + ML(mode);
-}
-async function aiExtend(i) {
-  const d = aiDev(i.device);
-  if (!d.s || !d.s.fixed) throw new Error('الوقت الإضافي بيتطبق على الجلسة بمدة محددة بس');
-  const mins = Math.max(1, Math.round(Number(i.minutes) || 30));
-  const res = await tx('devices/' + d.id + '/session', cur => (!cur || cur.ending || !cur.fixed ? undefined : Object.assign({}, cur, { booked: num(cur.booked) + mins * MIN })));
-  if (!res || !res.committed) throw new Error('الجلسة اتغيرت، جرّب تاني');
-  return 'اتزودت ' + mins + ' دقيقة على ' + d.name;
-}
-async function aiSetPaid(i) {
-  const d = aiDev(i.device);
-  if (!d.s || d.s.ending) throw new Error('مفيش جلسة شغالة على ' + d.name);
-  const sid = d.s.sid, paid = !!i.paid;
-  const res = await tx('devices/' + d.id + '/session', cur => (!cur || cur.ending || cur.sid !== sid ? undefined : Object.assign({}, cur, { paid })));
-  if (!res || !res.committed) throw new Error('الجلسة اتغيرت، جرّب تاني');
-  return d.name + (paid ? ' اتعلّم مدفوع' : ' اتعلّم مش مدفوع');
-}
-async function aiAddOrder(i) {
-  const d = aiDev(i.device);
-  if (!d.s || d.s.ending) throw new Error('مفيش جلسة شغالة على ' + d.name);
-  const qty = Math.max(1, Math.round(Number(i.qty) || 1));
-  let order;
-  if (i.item) { const it = aiItem(i.item); order = { n: it.name, p: it.price, c: it.cost || 0, q: qty }; }
-  else {
-    const price = Number(i.price);
-    if (!(price > 0)) throw new Error('اكتب سعر الصنف');
-    order = { n: String(i.name || 'طلب').trim() || 'طلب', p: price, c: Number(i.cost) || 0, q: qty };
-  }
-  await addOrderRecord(d.id, order);
-  return 'اتضاف ' + order.n + ' × ' + qty + ' على ' + d.name;
-}
-async function aiRemoveOrder(i) {
-  const d = aiDev(i.device);
-  if (!d.s) throw new Error('مفيش جلسة شغالة على ' + d.name);
-  const q = aiNorm(i.item_name);
-  if (!q) throw new Error('اكتب اسم الطلب اللي هيتمسح');
-  const list = d.s.orders.slice().reverse();
-  const o = list.find(x => aiNorm(x.n) === q) || list.find(x => aiNorm(x.n).includes(q));
-  if (!o) throw new Error('مش لاقي طلب اسمه "' + i.item_name + '" على ' + d.name);
-  removeOrder(d, o.id);
-  return 'اتمسح ' + o.n + ' من ' + d.name;
-}
-async function aiTransfer(i) {
-  const from = aiDev(i.from), to = aiDev(i.to);
-  if (from.id === to.id) throw new Error('اختار جهازين مختلفين');
-  if (!from.s || from.s.ending) throw new Error('مفيش جلسة شغالة على ' + from.name);
-  await transferSession(from.id, to.id);
-  return 'اتنقلت الجلسة من ' + from.name + ' لـ ' + to.name;
-}
-async function aiAddDevice(i) {
-  const name = String(i.name || '').trim();
-  if (!name) throw new Error('اكتب اسم الجهاز');
-  if (S.devices.length >= MAX) throw new Error('وصلت للحد الأقصى ' + MAX + ' أجهزة');
-  if (S.devices.some(d => aiNorm(d.name) === aiNorm(name))) throw new Error('فيه جهاز اسمه ' + name + ' قبل كده');
-  const type = i.type === 'PS5' ? 'PS5' : 'PS4';
-  await set(R('devices/' + newKey()), { name, type, d2: num(i.rate_2), d3: type === 'PS5' ? num(i.rate_3) : 0, d4: num(i.rate_4) });
-  return 'اتضاف جهاز ' + name + ' (' + type + ')';
-}
-async function aiSetRates(i) {
-  const d = aiDev(i.device), ups = {};
-  if (i.rate_2 != null) ups.d2 = num(i.rate_2);
-  if (i.rate_3 != null && d.type === 'PS5') ups.d3 = num(i.rate_3);
-  if (i.rate_4 != null) ups.d4 = num(i.rate_4);
-  if (!Object.keys(ups).length) throw new Error('مفيش أسعار اتكتبت');
-  await update(R('devices/' + d.id), ups);
-  return 'اتعدلت أسعار ' + d.name;
-}
-async function aiAddItem(i) {
-  const name = String(i.name || '').trim(), price = Number(i.price);
-  if (!name || !(price > 0)) throw new Error('اكتب اسم الصنف وسعره');
-  await set(R('items/' + newKey()), { name, price, cost: Number(i.cost) || 0 });
-  return 'اتضاف صنف ' + name;
-}
-async function aiUpdateItem(i) {
-  const it = aiItem(i.item), ups = {};
-  if (i.price != null) ups.price = Number(i.price);
-  if (i.cost != null) ups.cost = Number(i.cost);
-  if (!Object.keys(ups).length) throw new Error('مفيش حاجة اتعدلت');
-  await update(R('items/' + it.id), ups);
-  return 'اتعدل صنف ' + it.name;
-}
-async function aiAddExpense(i) {
-  const name = String(i.name || '').trim(), amt = Number(i.amount);
-  if (!name || !(amt > 0)) throw new Error('اكتب اسم المصروف والمبلغ');
-  await set(R('expenses/' + newKey()), { t: now(), name, amt });
-  return 'اتسجل مصروف ' + name + ' بـ ' + amt + ' ج';
-}
-async function aiCloseDay() {
-  if (S.devices.some(d => d.s)) throw new Error('فيه جهاز شغال، أنهي الجلسات الأول');
-  const from = bizStart();
-  if (!S.history.some(x => x.t >= from)) throw new Error('مفيش جلسات تتقفل النهارده');
-  await closeDay('today');
-  return 'اتقفل اليوم';
-}
-async function aiSetSettings(i) {
-  const ups = {};
-  if (i.warn_minutes != null) ups.warn = Math.max(1, Math.round(Number(i.warn_minutes)));
-  if (i.day_start != null) ups.dayStart = Math.min(23, Math.max(0, Math.round(Number(i.day_start))));
-  if (!Object.keys(ups).length) throw new Error('مفيش إعدادات اتكتبت');
-  await update(R('settings'), ups);
-  return 'اتعدلت الإعدادات';
-}
-const AI_EXEC = { start_session: aiStartSession, end_session: aiEndSession, change_mode: aiChangeMode, extend_session: aiExtend, set_paid: aiSetPaid, add_order: aiAddOrder, remove_order: aiRemoveOrder, transfer_session: aiTransfer, add_device: aiAddDevice, set_device_rates: aiSetRates, add_item: aiAddItem, update_item: aiUpdateItem, add_expense: aiAddExpense, close_day: aiCloseDay, set_settings: aiSetSettings };
-function aiDescribe(name, i) {
-  i = i || {};
-  switch (name) {
-    case 'start_session': return 'ابدأ جلسة على ' + i.device + ' — ' + (i.kind === 'fixed' ? (i.amount != null ? 'بمبلغ ' + i.amount + ' ج' : 'لمدة ' + (i.minutes || 60) + ' دقيقة') : 'وقت مفتوح') + ' — ' + ML(Number(i.mode) || 2) + (i.paid ? ' — مدفوع' : '');
-    case 'end_session': return 'أنهي الجلسة على ' + i.device + ' وسجّلها مدفوعة';
-    case 'change_mode': return 'حوّل ' + i.device + ' لـ ' + ML(Number(i.mode));
-    case 'extend_session': return 'زوّد ' + (i.minutes || 30) + ' دقيقة على ' + i.device;
-    case 'set_paid': return i.paid ? 'علّم ' + i.device + ' كمدفوع' : 'علّم ' + i.device + ' كمش مدفوع';
-    case 'add_order': return 'أضف ' + (i.item || i.name || 'طلب') + ' × ' + (i.qty || 1) + ' على ' + i.device + (i.item ? '' : ' بسعر ' + i.price + ' ج');
-    case 'remove_order': return 'امسح ' + i.item_name + ' من ' + i.device;
-    case 'transfer_session': return 'انقل الجلسة من ' + i.from + ' لـ ' + i.to;
-    case 'add_device': return 'ضيف جهاز ' + i.name + ' (' + (i.type || 'PS4') + ')';
-    case 'set_device_rates': return 'عدّل أسعار ' + i.device;
-    case 'add_item': return 'ضيف صنف ' + i.name + ' بسعر ' + i.price + ' ج';
-    case 'update_item': return 'عدّل صنف ' + i.item;
-    case 'add_expense': return 'سجّل مصروف ' + i.name + ' بـ ' + i.amount + ' ج';
-    case 'close_day': return 'اقفل اليوم دلوقتي';
-    case 'set_settings': return 'عدّل الإعدادات';
-    default: return name;
-  }
-}
-function aiTrim() {
-  let arr = AI.hist.slice(-30);
-  while (arr.length && !(arr[0].role === 'user' && typeof arr[0].content === 'string')) arr = arr.slice(1);
-  return arr;
-}
-function aiPushUser(content) {
-  const last = AI.hist[AI.hist.length - 1];
-  if (last && last.role === 'user') {
-    const a = typeof last.content === 'string' ? [{ type: 'text', text: last.content }] : last.content;
-    const b = typeof content === 'string' ? [{ type: 'text', text: content }] : content;
-    last.content = a.concat(b);
-  } else AI.hist.push({ role: 'user', content });
-}
-function aiFlushResults() {
-  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
-  if (!last || !Array.isArray(last.content)) return [];
-  const out = [];
-  last.content.filter(b => b.type === 'tool_use').forEach(b => {
-    const c = Object.values(AI.cards).find(x => x.toolUseId === b.id);
-    if (!c || c.answered) return;
-    c.answered = true;
-    if (c.state === 'pending') c.state = 'cancelled';
-    if (c.state === 'done') out.push({ type: 'tool_result', tool_use_id: b.id, content: 'تم التنفيذ: ' + c.result });
-    else if (c.state === 'error') out.push({ type: 'tool_result', tool_use_id: b.id, content: 'فشل التنفيذ: ' + c.result, is_error: true });
-    else out.push({ type: 'tool_result', tool_use_id: b.id, content: 'المستخدم ماوافقش على الإجراء ده' });
-  });
-  return out;
-}
-
-function aiContext() { return 'حالة المحل دلوقتي (JSON):\n' + JSON.stringify(aiSnapshot()); }
-function aiSnapshot() {
-  const t = now(), from = bizStart();
-  const today = S.history.filter(x => x.t >= from);
-  return Object.assign({
-    now: fdt(t),
-    dayStartsAt: S.settings.dayStart + ':00',
-    warnMinutesBeforeEnd: S.settings.warn,
-    devices: S.devices.map(d => {
-      const base = { name: d.name, type: d.type, rates: { '2': d.d2, '3': d.type === 'PS5' ? d.d3 : null, '4': d.d4 } };
-      if (!d.s) return Object.assign(base, { status: 'فاضي' });
-      const s = d.s, cs = curSeg(s);
-      return Object.assign(base, {
-        status: s.ending ? 'بيتقفل' : 'شغال', mode: cs.mode, rate: cs.rate, startedAt: hm(s.start), fixed: s.fixed,
-        minutesPlayed: Math.round(billedMs(s, t) / MIN),
-        minutesLeft: s.fixed ? Math.max(0, Math.round((s.booked - (t - s.start)) / MIN)) : null,
-        paid: s.paid, orders: s.orders.map(o => ({ name: o.n, qty: o.q, price: o.p })), billedSoFar: totalOf(s, t)
-      });
-    }),
-    items: S.items.map(x => ({ name: x.name, price: x.price, cost: x.cost })),
-    today: {
-      from: fdt(from), sessionsEnded: today.length, total: sumBy(today, x => x.tot),
-      timeRevenue: sumBy(today, x => x.time), ordersRevenue: sumBy(today, x => x.ord),
-      sessions: today.slice(-20).map(x => ({ device: x.dev, mode: x.mode, minutes: Math.round(num(x.ms) / MIN), total: x.tot, startedAt: hm(x.st || (x.t - num(x.ms))) }))
-    },
-    lastClosedDays: S.days.slice(-7).map(x => ({ at: fdt(x.at), sessions: x.n, total: x.tot })),
-    expensesThisMonth: sumBy(S.expenses.filter(x => monthOf(x.t) === monthOf(t)), x => x.amt)
-  }, aiStatsSummary());
-}
-function aiStatsSummary() {
-  const t = now(), ds = S.settings.dayStart, today = bizStart(), dt = new Date(t);
-  const mDays = mergeDays(statsUnits(new Date(dt.getFullYear(), dt.getMonth(), 1, ds).getTime(), new Date(dt.getFullYear(), dt.getMonth() + 1, 1, ds).getTime()));
-  const sess = sumBy(mDays, d => d.n), rev = sumBy(mDays, d => d.tot), mins = sumBy(mDays, d => d.mins);
-  const items = statsItemTotals(mDays), itemsQ = sumBy(items, i => i.q);
-  const hours = new Array(24).fill(0), dur = { a: 0, b: 0, c: 0, d: 0 }, modes = {};
-  mDays.forEach(d => {
-    d.hours.forEach((v, i) => { hours[i] += v; });
-    Object.keys(dur).forEach(k => { dur[k] += num(d.dur[k]); });
-    Object.keys(d.modes).forEach(k => { modes[k] = (modes[k] || 0) + num(d.modes[k]); });
-  });
-  const lastDays = mergeDays(statsUnits(addDaysT(today, -28), addDaysT(today, 1)));
-  const weeks = statsWeeks(lastDays, today), wd = statsWeekdays(lastDays);
-  const pct = (v, of) => (of ? Math.round(v / of * 100) : 0);
-  return {
-    thisMonth: {
-      month: monthOf(t), revenue: rev, sessions: sess, avgSessionMinutes: sess ? Math.round(mins / sess) : 0,
-      itemsTop: items.slice(0, 6).map(i => ({ name: i.n, qty: i.q, sharePct: pct(i.q, itemsQ), revenue: i.rev })),
-      sessionLengthPct: { 'أقل من نص ساعة': pct(dur.a, sess), 'من نص ساعة لساعة': pct(dur.b, sess), 'من ساعة لساعتين': pct(dur.c, sess), 'أكتر من ساعتين': pct(dur.d, sess) },
-      playersPct: { 'ثنائي': pct(num(modes['2']), sess), 'ثلاثي': pct(num(modes['3']), sess), 'رباعي': pct(num(modes['4']), sess) },
-      busiestHours: hours.map((v, h) => [h, v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => pad(x[0]) + ':00 (' + x[1] + ' جلسة)')
-    },
-    lastFourWeeks: weeks.map(w => ({ from: dm(w.from), to: dm(addDaysT(w.to, -1)), sessions: w.sess, revenue: w.tot, bestDay: w.best ? WDAYS[new Date(w.best.bd).getDay()] : null })),
-    weekdayAverages: wd.filter(x => x.days > 0).sort((a, b) => b.avg - a.avg).map(x => ({ day: x.name, avgRevenue: x.avg, daysCounted: x.days })),
-    adviceFromData: statsTips({ sess, items, itemsQ, hours, dur, modes, wd })
-  };
-}
-function aiRequest() {
-  const key = lsGet(AI_KEY_LS);
-  const req = { instructions: AI_PROMPT, context: aiContext(), tools: AI_TOOLS, messages: aiTrim() };
-  if (!key) return fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-shop-key': SHOP }, body: JSON.stringify(Object.assign(req, { stream: true })) });
-  // the owner's own key, saved only on this device: ask Claude directly
-  const tools = req.tools.map((t, i) => (i === req.tools.length - 1 ? Object.assign({}, t, { cache_control: { type: 'ephemeral' } }) : t));
-  return fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: AI_MODEL, max_tokens: 2048, stream: true, tools, messages: req.messages,
-      system: [{ type: 'text', text: req.instructions, cache_control: { type: 'ephemeral' } }, { type: 'text', text: req.context }] })
-  });
-}
-// what went wrong, in words the owner can act on; setup shows the key box
-function aiProblem(status, msg, direct) {
-  if (!direct && status === 404) return { text: 'ملف المساعد (api/assistant.js) مش مرفوع على الموقع.', setup: true };
-  if (!direct && status === 401 && msg === 'مش مسموح') return { text: 'قيمة SHOP_KEY في Vercel ناقصة أو مختلفة.', setup: true };
-  if (!direct && /ANTHROPIC_API_KEY/.test(msg)) return { text: 'مفتاح Anthropic مش متضاف في Vercel.', setup: true };
-  if (/credit balance|billing|purchase credits/i.test(msg)) return { text: 'رصيد Anthropic خلص أو لسه ماتضافش. ضيف رصيد من console.anthropic.com.' };
-  if (status === 401 || /invalid x-api-key/i.test(msg)) return { text: 'مفتاح Anthropic غلط أو اتلغى. انسخه كامل من console.anthropic.com.', setup: direct };
-  if (status === 403) return { text: 'المفتاح ده مش مسموح له يستخدم المساعد.', setup: direct };
-  if (status === 429) return { text: 'وصلت للحد المسموح في Anthropic. استنى دقيقة وجرّب تاني.' };
-  if (status >= 500) return { text: 'خدمة Claude مشغولة دلوقتي. جرّب بعد شوية.' };
-  return { text: msg || ('خطأ ' + status) };
-}
-function aiSetupHtml() {
-  const saved = !!lsGet(AI_KEY_LS);
-  return `<div class="ai-msg"><div class="ai-act ai-setup"><span class="ai-act-k">${saved ? 'المفتاح محتاج يتغيّر' : 'إعداد مرة واحدة'}</span>` +
-    `<div class="ai-act-t">الصق مفتاح Anthropic بتاعك والمساعد يشتغل على طول</div>` +
-    `<input id="aiKeyIn" type="password" dir="ltr" placeholder="sk-ant-..." autocomplete="off" value="${esc(AI.keyDraft)}">` +
-    `<div class="ai-act-b"><button class="ai-go" data-a="aiSaveKey">حفظ وجرّب</button></div>` +
-    `<p class="ai-small">المفتاح من console.anthropic.com. بيتحفظ على الموبايل ده بس، وأي حد يمسك الموبايل ممكن يطلّعه، فحط حد صرف في حسابك.</p>` +
-    (saved ? '' : '<p class="ai-small">أو الطريقة الأأمن: ارفع ملف <bdi>api/assistant.js</bdi> على GitHub واظبط Vercel (الخطوات في README).</p>') +
-    `</div></div>`;
-}
-function aiSaveKey() {
-  const el = $('aiKeyIn');
-  const key = String((el && el.value) || AI.keyDraft || '').trim();
-  if (!/^sk-ant-[\w-]{20,}$/.test(key)) { AI.err = 'المفتاح مش كامل. لازم يبدأ بـ sk-ant- وتنسخه كله.'; aiRefresh(); return; }
-  lsSet(AI_KEY_LS, key);
-  AI.keyDraft = ''; AI.setup = false; AI.err = '';
-  aiRetry();
-}
-function aiForgetKey() { lsDel(AI_KEY_LS); AI.err = ''; AI.setup = false; aiRefresh(); }
-function aiRetry() {
-  const last = AI.hist[AI.hist.length - 1];
-  if (!AI.busy && last && last.role === 'user') return aiRun();
-  aiRefresh();
-}
-async function aiStreamRead(res, onEvent) {
-  const reader = res.body.getReader();
-  const dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
-  let buf = '';
-  const eat = raw => {
-    buf += raw;
-    let k;
-    while ((k = buf.indexOf('\n\n')) >= 0) {
-      const block = buf.slice(0, k);
-      buf = buf.slice(k + 2);
-      let ev = '', data = '';
-      block.split('\n').forEach(line => {
-        if (line.indexOf('event:') === 0) ev = line.slice(6).trim();
-        else if (line.indexOf('data:') === 0) data += line.slice(5).trim();
-      });
-      if (!data) continue;
-      let d = null;
-      try { d = JSON.parse(data); } catch (e) { continue; }
-      onEvent(ev, d);
-    }
-  };
-  for (;;) {
-    const r = await reader.read();
-    if (r.done) break;
-    eat(typeof r.value === 'string' ? r.value : dec.decode(r.value, { stream: true }));
-  }
-  if (dec && buf.trim()) eat(dec.decode() + '\n\n');
-}
-function aiUnanswered() {
-  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
-  if (!last || !Array.isArray(last.content)) return false;
-  return Object.values(AI.cards).some(c => !c.answered && last.content.some(b => b.type === 'tool_use' && b.id === c.toolUseId));
-}
-function aiMaybeAuto() {
-  if (AI.busy || !aiUnanswered()) return;
-  const last = AI.hist.slice().reverse().find(m => m.role === 'assistant');
-  const waiting = Object.values(AI.cards).some(c => !c.answered && (c.state === 'pending' || c.state === 'running') && last.content.some(b => b.type === 'tool_use' && b.id === c.toolUseId));
-  if (!waiting) aiSend('', { hidden: true });
-}
-async function aiSend(text, opts) {
-  opts = opts || {};
-  const hidden = !!opts.hidden;
-  text = String(text || '').trim();
-  if (AI.busy || Object.values(AI.cards).some(c => c.state === 'running')) return;
-  if (!hidden && !text) return;
-  if (!hidden) {
-    const box = $('aiIn');
-    if (box && box.value.trim() === text) { box.value = ''; aiGrow(box); }
-    AI.draft = '';
-    AI.stick = true;
-    AI.cont = 0;
-  }
-  const results = aiFlushResults();
-  if (hidden && !text && !results.length) return;
-  aiPushUser(results.length ? results.concat(text ? [{ type: 'text', text }] : []) : text);
-  if (!hidden) AI.view.push({ type: 'user', text });
-  return aiRun();
-}
-async function aiRun() {
-  const direct = !!lsGet(AI_KEY_LS);
-  AI.busy = true; AI.err = ''; AI.setup = false;
-  aiRefresh();
-  const blocks = [];
-  let stop = null;
-  try {
-    const res = await aiRequest();
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      const msg = (data && data.error && (data.error.message || data.error)) || '';
-      throw Object.assign(new Error(String(msg)), { status: res.status });
-    }
-    await aiStreamRead(res, (ev, d) => {
-      if (ev === 'content_block_start') {
-        const b = d.content_block || {};
-        if (b.type === 'tool_use') blocks[d.index] = { type: 'tool_use', id: b.id, name: b.name, json: '', input: {}, done: false };
-        else { const v = { type: 'bot', text: '', live: true }; AI.view.push(v); blocks[d.index] = { type: 'text', text: '', view: v, done: false }; }
-        aiPaint();
-      } else if (ev === 'content_block_delta') {
-        const b = blocks[d.index], dl = d.delta || {};
-        if (!b) return;
-        if (b.type === 'text' && dl.type === 'text_delta') { b.text += dl.text || ''; b.view.text = b.text; aiPaint(); }
-        else if (b.type === 'tool_use' && dl.type === 'input_json_delta') b.json += dl.partial_json || '';
-      } else if (ev === 'content_block_stop') {
-        const b = blocks[d.index];
-        if (!b) return;
-        if (b.type === 'tool_use') {
-          try { b.input = b.json ? JSON.parse(b.json) : {}; } catch (e) { b.input = {}; }
-          b.done = true;
-          const cid = 'c' + (++AI.seq);
-          AI.cards[cid] = { cid, toolUseId: b.id, name: b.name, input: b.input, state: 'pending', desc: aiDescribe(b.name, b.input) };
-          AI.view.push({ type: 'card', cid });
-        } else {
-          b.done = true; b.view.live = false;
-          if (!b.text.trim()) AI.view = AI.view.filter(x => x !== b.view);
-        }
-        aiPaint();
-      } else if (ev === 'message_delta') {
-        if (d.delta && d.delta.stop_reason) stop = d.delta.stop_reason;
-      } else if (ev === 'error') {
-        if (d.error && d.error.type === 'overloaded_error') throw new Error('خدمة Claude مشغولة دلوقتي. جرّب بعد شوية.');
-        throw new Error((d.error && d.error.message) || 'المساعد وقف بدري، جرّب تاني');
-      }
-    });
-  } catch (e) {
-    const pr = e && e.status ? aiProblem(e.status, e.message, direct)
-      : { text: /failed to fetch|networkerror|load failed/i.test((e && e.message) || '') ? 'مفيش اتصال. اتأكد من الإنترنت وجرّب تاني.' : (e && e.message) || 'حصل خطأ، جرّب تاني' };
-    AI.err = pr.text; AI.setup = !!pr.setup;
-  }
-  const kept = [];
-  blocks.forEach(b => {
-    if (!b || (b.type === 'tool_use' && !b.done)) return;
-    if (b.type === 'text' && b.text.trim()) kept.push({ type: 'text', text: b.text });
-    if (b.type === 'tool_use') kept.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input });
-  });
-  if (kept.length) AI.hist.push({ role: 'assistant', content: kept });
-  AI.busy = false;
-  if (!kept.length && !AI.err) AI.err = 'المساعد ما ردّش، جرّب تاني';
-  aiRefresh();
-  if (AI.err) return;
-  if (aiUnanswered()) { aiMaybeAuto(); return; }
-  if (stop === 'max_tokens' && AI.cont < 2) { AI.cont += 1; aiSend('كمّل من حيث وقفت', { hidden: true }); }
-}
-async function aiConfirm(cid) {
-  const c = AI.cards[cid];
-  if (!c || c.state !== 'pending') return;
-  const fn = AI_EXEC[c.name];
-  if (!fn) { c.state = 'error'; c.result = 'الأمر ده مش مدعوم'; }
-  else {
-    c.state = 'running'; aiRefresh();
-    try { c.result = await fn(c.input && typeof c.input === 'object' ? c.input : {}); c.state = 'done'; }
-    catch (e) { c.result = e.message || String(e); c.state = 'error'; }
-  }
-  aiRefresh();
-  aiMaybeAuto();
-}
-function aiCancel(cid) { const c = AI.cards[cid]; if (c && c.state === 'pending') { c.state = 'cancelled'; aiRefresh(); aiMaybeAuto(); } }
-function aiClear() { AI.hist = []; AI.view = []; AI.cards = {}; AI.err = ''; AI.setup = false; AI.keyDraft = ''; AI.busy = false; AI.cont = 0; aiRefresh(); }
-
-const AI_ICON = {
-  spark: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M11 2.5l1.9 5.6 5.6 1.9-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9zM18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
-  send: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>',
-  close: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
-  trash: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M5 20v-8M12 20V5M19 20v-5"/></svg>',
-  cal: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>',
-  play: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg>',
-  bulb: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>'
-};
-const AI_STATE_LABEL = { pending: 'محتاج تأكيدك', running: 'بينفّذ', done: 'اتنفّذ', error: 'ماتنفّذش', cancelled: 'ملغي' };
-function aiVisible() { return loaded && AI_ENABLED && loggedIn() && UI.tab === 'main' && !UI.page && !UI.end; }
-function aiFabHtml() {
-  const waiting = Object.values(AI.cards).some(c => c.state === 'pending');
-  return `<button class="ai-fab" id="aiFab" data-a="aiOpen" aria-label="المساعد">${AI_ICON.spark}${waiting ? '<span class="ai-dot"></span>' : ''}</button>`;
-}
-// the button sits at the top; once the tab bar reaches the top it slides under it, so it never covers a tab
-function aiPlaceFab() {
-  const fab = $('aiFab'), tabs = document.querySelector('nav.tabs');
-  if (!fab || !fab.style || !tabs || !tabs.getBoundingClientRect) return;
-  const r = tabs.getBoundingClientRect(), docked = r.top < 72;
-  fab.style.top = docked ? Math.round(r.bottom + 10) + 'px' : '';
-  fab.classList.toggle('ai-docked', docked);
-}
-function aiFabUpdate() {
-  const box = $('aiFabBox');
-  if (!box) return;
-  const html = aiVisible() ? aiFabHtml() : '';
-  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }
-  aiPlaceFab();
-}
-function aiSync() {
-  const box = $('aiSheetBox');
-  if (box && box.innerHTML && !box.dataset.closing && (!UI.aiOpen || !aiVisible())) { UI.aiOpen = false; box.innerHTML = ''; }
-  aiFabUpdate();
-}
-function aiAge(v) {
-  if (!v.born) v.born = Date.now();
-  return ' style="animation-delay:-' + Math.min(Date.now() - v.born, 1000) + 'ms"';
-}
-function aiHelloHtml() {
-  const free = S.devices.find(d => !d.s);
-  const chips = [
-    ['chart', 'إيه أكتر صنف الشهر ده؟'],
-    ['cal', 'أحسن يوم عندي إمتى؟'],
-    ['play', free ? 'ابدأ جلسة على ' + free.name + ' ساعة' : 'مين وقته قرب يخلص؟'],
-    ['bulb', 'اقترحلي عرض يجيب زباين']
-  ];
-  return `<div class="ai-hello"><div class="ai-orb">${AI_ICON.spark}</div><h3>أهلاً! أقدر أساعدك في إيه؟</h3><p>اسألني أي حاجة عن المحل، أو قولي أعمل إيه</p>` +
-    `<div class="ai-cards">${chips.map(c => `<button class="ai-chip" data-a="aiSuggest" data-text="${esc(c[1])}">${AI_ICON[c[0]]}<span>${esc(c[1])}</span></button>`).join('')}</div>${lsGet(AI_KEY_LS) ? '<button class="ai-link" data-a="aiForgetKey">امسح المفتاح المحفوظ من الموبايل ده</button>' : ''}</div>`;
-}
-function aiLogHtml() {
-  const parts = AI.view.map(v => {
-    if (v.type === 'user') return `<div class="ai-msg ai-me"${aiAge(v)}><div class="ai-b">${esc(v.text)}</div></div>`;
-    if (v.type === 'bot') return v.text ? `<div class="ai-msg ai-bot"${aiAge(v)}><span class="ai-mini">${AI_ICON.spark}</span><div class="ai-b${v.live ? ' ai-live" id="aiLive' : ''}">${esc(v.text)}</div></div>` : '';
-    const c = AI.cards[v.cid];
-    if (!c) return '';
-    let act;
-    if (c.state === 'pending') act = `<button class="ai-go" data-a="aiConfirm" data-id="${c.cid}">تنفيذ</button><button class="ai-no" data-a="aiCancel" data-id="${c.cid}">إلغاء</button>`;
-    else if (c.state === 'running') act = '<span class="ai-note"><span class="ai-spin ai-gold"></span>بينفّذ...</span>';
-    else if (c.state === 'done') act = `<span class="ai-note ai-ok">✓ ${esc(c.result)}</span>`;
-    else if (c.state === 'error') act = `<span class="ai-note ai-bad">✕ ${esc(c.result)}</span>`;
-    else act = '<span class="ai-note">اتلغى</span>';
-    return `<div class="ai-msg"${aiAge(v)}><div class="ai-act ai-s-${c.state}"><span class="ai-act-k">${AI_STATE_LABEL[c.state]}</span><div class="ai-act-t">${esc(c.desc)}</div><div class="ai-act-b">${act}</div></div></div>`;
-  }).join('');
-  const lastV = AI.view[AI.view.length - 1];
-  const waiting = AI.busy && (!lastV || lastV.type === 'user' || (lastV.type === 'bot' && !lastV.text));
-  if (!parts && !waiting) return aiHelloHtml();
-  return parts + (waiting ? `<div class="ai-msg ai-bot"><span class="ai-mini">${AI_ICON.spark}</span><div class="ai-b ai-typing" aria-label="بيكتب"><i></i><i></i><i></i></div></div>` : '') + (AI.setup && !AI.busy ? aiSetupHtml() : '');
-}
-function aiStatusHtml() {
-  if (AI.busy) return '<i class="ai-st ai-busy"></i>بيكتب...';
-  if (AI.setup) return '<i class="ai-st ai-wait"></i>محتاج إعداد';
-  if (Object.values(AI.cards).some(c => c.state === 'pending')) return '<i class="ai-st ai-wait"></i>مستني تأكيدك';
-  return '<i class="ai-st"></i>جاهز يساعدك';
-}
-function aiSendBtn() {
-  return `<button class="ai-send" data-a="aiSend" aria-label="إرسال"${AI.busy ? ' disabled' : ''}>${AI.busy ? '<span class="ai-spin"></span>' : AI_ICON.send}</button>`;
-}
-function aiSheetHtml() {
-  return `<div class="ai-sheet" id="aiSheet" data-a="aiClose"><div class="ai-panel" data-a="aiNoop" role="dialog" aria-label="المساعد">` +
-    `<div class="ai-grip"></div>` +
-    `<div class="ai-top"><span class="ai-ava">${AI_ICON.spark}</span><div class="ai-title"><b>المساعد الذكي</b><span id="aiStatus"></span></div>` +
-    `<button class="ai-ib" data-a="aiClear" aria-label="مسح المحادثة" title="مسح المحادثة">${AI_ICON.trash}</button><button class="ai-ib" data-a="aiClose" aria-label="إغلاق">${AI_ICON.close}</button></div>` +
-    `<div class="ai-log" id="aiLog"></div><div id="aiErrBox"></div>` +
-    `<div class="ai-compose"><textarea id="aiIn" rows="1" placeholder="اكتب رسالتك..." enterkeyhint="send"></textarea><span id="aiSendBox"></span></div>` +
-    `</div></div>`;
-}
-function aiRefresh() {
-  aiFabUpdate();
-  if (!UI.aiOpen) return;
-  const lg = $('aiLog');
-  const top = lg ? lg.scrollTop : 0, stick = !!lg && (AI.stick || lg.scrollHeight - top - lg.clientHeight < 90);
-  AI.stick = false;
-  const st = $('aiStatus'); if (st) st.innerHTML = aiStatusHtml();
-  const er = $('aiErrBox'); if (er) er.innerHTML = AI.err ? `<div class="ai-err">${esc(AI.err)}</div>` : '';
-  const sb = $('aiSendBox'); if (sb) { const h = aiSendBtn(); if (sb.dataset.h !== h) { sb.innerHTML = h; sb.dataset.h = h; } }
-  // the chat last, so scrolling to the end allows for the space the error line takes
-  if (lg) { lg.innerHTML = aiLogHtml(); lg.scrollTop = !AI.view.length ? 0 : stick ? lg.scrollHeight : top; }
-}
-function aiGrow(ta) {
-  if (!ta || !ta.style) return;
-  ta.style.height = 'auto';
-  ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
-}
-function aiOpenSheet() {
-  const box = $('aiSheetBox');
-  if (!box) return;
-  UI.aiOpen = true;
-  AI.stick = true;
-  delete box.dataset.closing;
-  box.innerHTML = aiSheetHtml();
-  const ta = $('aiIn');
-  if (ta) { ta.value = AI.draft || ''; aiGrow(ta); }
-  const sb = $('aiSendBox'); if (sb) sb.dataset.h = '';
-  aiRefresh();
-}
-function aiCloseSheet() {
-  const box = $('aiSheetBox'), ta = $('aiIn'), sheet = $('aiSheet');
-  if (!box) return;
-  if (ta) AI.draft = ta.value;
-  UI.aiOpen = false;
-  if (sheet && typeof sheet.animate === 'function') {
-    box.dataset.closing = '1';
-    sheet.classList.add('ai-closing');
-    setTimeout(() => { if (box.dataset.closing) { delete box.dataset.closing; box.innerHTML = ''; } }, 200);
-  } else box.innerHTML = '';
-}
-let aiPainting = false;
-// while a reply streams in, only the growing bubble changes, so the buttons stay put
-function aiPaint() {
-  if (aiPainting) return;
-  aiPainting = true;
-  setTimeout(() => {
-    aiPainting = false;
-    const live = $('aiLive'), lg = $('aiLog');
-    const v = AI.view.filter(x => x.type === 'bot' && x.live).pop();
-    if (live && v && v.text && lg) {
-      const stick = lg.scrollHeight - lg.scrollTop - lg.clientHeight < 90;
-      live.textContent = v.text;
-      if (stick) lg.scrollTop = lg.scrollHeight;
-    } else aiRefresh();
-  }, 40);
-}
 
 /* ===== الإحصائيات ===== */
 const WDAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
@@ -1881,10 +1207,6 @@ function statsBody() {
 }
 
 /* ===== الأحداث ===== */
-document.addEventListener('input', e => { if (e.target && e.target.id === 'aiIn') aiGrow(e.target); if (e.target && e.target.id === 'aiKeyIn') AI.keyDraft = e.target.value; });
-// tapping send must not take the keyboard away from the message box
-document.addEventListener('mousedown', e => { if (e.target && e.target.closest && e.target.closest('.ai-send')) e.preventDefault(); });
-window.addEventListener('scroll', aiPlaceFab, { passive: true });
 document.addEventListener('click', e => {
   if (e.target && e.target.id === 'endBack') { UI.end = null; renderModal(); return; }
   const b = e.target.closest('[data-a]');
@@ -1892,20 +1214,10 @@ document.addEventListener('click', e => {
   const a = b.dataset.a, id = b.dataset.id;
   const d = S.devices.find(x => x.id === id);
   switch (a) {
-    case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; UI.aiOpen = false; break;
+    case 'tab': UI.tab = id; UI.page = null; UI.err = ''; UI.reset = false; break;
     case 'sub': UI.sub = id; if (id === 'presence') presenceOpen(); break;
     case 'presName': presSaveName(); break;
     case 'presGeo': askLocation(); break;
-    case 'aiSend': aiSend($('aiIn') ? $('aiIn').value : ''); return;
-    case 'aiSuggest': aiSend(b.dataset.text); return;
-    case 'aiConfirm': aiConfirm(id); return;
-    case 'aiCancel': aiCancel(id); break;
-    case 'aiClear': aiClear(); break;
-    case 'aiOpen': aiOpenSheet(); return;
-    case 'aiClose': aiCloseSheet(); return;
-    case 'aiNoop': return;
-    case 'aiSaveKey': aiSaveKey(); return;
-    case 'aiForgetKey': aiForgetKey(); return;
     case 'daysMore': UI.page = 'days'; break;
     case 'daysBack': UI.page = null; break;
     case 'msgx': UI.msgs.splice(+b.dataset.i, 1); break;
@@ -1968,8 +1280,6 @@ document.addEventListener('change', e => {
   else if (t.dataset && ['d2', 'd3', 'd4'].includes(t.dataset.rate) && t.dataset.id) set(R('devices/' + t.dataset.id + '/' + t.dataset.rate), num(t.value)).catch(failWrite);
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.id === 'aiKeyIn' && e.key === 'Enter') { e.preventDefault(); aiSaveKey(); return; }
-  if (e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend($('aiIn').value); return; }
   if (e.key !== 'Enter') return;
   const i = e.target.id || '';
   if (i === 'lp') { doLogin(); return; }
