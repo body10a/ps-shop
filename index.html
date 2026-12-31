@@ -106,12 +106,12 @@ button,.btn,.tab,a.btn{-webkit-tap-highlight-color:transparent;touch-action:mani
 button:not(:disabled):active,a.btn:active{transform:scale(.955);filter:brightness(1.1)}
 
 /* ===== التصميم الجديد ===== */
-body::before{content:'';position:fixed;inset:-30% -20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 28% at 25% 20%,rgba(212,175,55,.20),transparent 70%),radial-gradient(34% 26% at 80% 75%,rgba(240,210,122,.11),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+body::before{content:'';position:fixed;inset:-30% -20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 28% at 25% 20%,rgba(212,175,55,.20),transparent 70%),radial-gradient(34% 26% at 80% 75%,rgba(240,210,122,.11),transparent 70%)}
 .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .brand{flex-direction:row;direction:ltr;justify-content:space-between;gap:14px;border:0;padding:6px 2px}
-.brand .logo{width:68px;height:68px;border-radius:20px;animation:halo 3s ease-in-out infinite}
+.brand .logo{width:68px;height:68px;border-radius:20px;box-shadow:0 0 18px rgba(212,175,55,.45)}
 .brand .bsub{flex-direction:column-reverse;align-items:flex-end;gap:6px}
-#app>nav.tabs:first-of-type{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;max-width:560px;margin:0 auto;z-index:40;border-radius:26px;padding:6px;background:rgba(21,21,23,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(212,175,55,.35);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.18)}
+#app>nav.tabs:first-of-type{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;max-width:560px;margin:0 auto;z-index:40;border-radius:26px;padding:6px;background:rgba(21,21,23,.97);border-color:rgba(212,175,55,.35);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.18)}
 #app>nav.tabs:first-of-type .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:8px 2px;border-radius:20px}
 #app>nav.tabs:first-of-type .tab::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .tab[data-id=main]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 015 5l-1 5a2.500 2.500 0 01-4.500 1L15 16H9l-1.500 2A2.500 2.500 0 013 17l-1-5a5 5 0 015-5z'/%3E%3C/svg%3E")}
@@ -128,20 +128,36 @@ body::before{content:'';position:fixed;inset:-30% -20%;z-index:-1;pointer-events
 .grid>.dev.run{order:-2}
 .grid>.dev.free:not(:has(select)){grid-column:auto;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .grid>.dev.free .btn{width:100%}
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.grid>.dev.run{border:2px solid transparent;background:linear-gradient(160deg,#211d12,var(--card) 60%) padding-box,conic-gradient(from var(--a),#3a3218,var(--gold2),var(--gold),#3a3218 45%,#3a3218) border-box;animation:spin 3.5s linear infinite,glow 2.4s ease-in-out infinite}
-.grid>.dev.over{background:linear-gradient(160deg,#2a1513,var(--card) 60%) padding-box,conic-gradient(from var(--a),#4a1d18,var(--red),#ffb0a8,#4a1d18 45%,#4a1d18) border-box;animation:spin 1.6s linear infinite,alarm 1.2s ease-in-out infinite}
+.grid>.dev.run,.grid>.dev.over{position:relative;border:2px solid var(--gold)}
+.grid>.dev.over{border-color:var(--red)}
+.grid>.dev.run::after,.grid>.dev.over::after{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 24px rgba(212,175,55,.6);opacity:.25;will-change:opacity;animation:pulse 2.4s ease-in-out infinite}
+.grid>.dev.over::after{box-shadow:0 0 28px rgba(255,107,94,.85);animation-duration:1.2s}
 .dev .timer{font-size:44px;text-shadow:0 0 20px currentColor}
 .btn{border-radius:999px}
 .btn:not(.ghost):not(:disabled){box-shadow:0 0 14px rgba(212,175,55,.28)}
 button{transition:transform .15s,box-shadow .25s,filter .2s}
 button:active:not(:disabled){transform:scale(.95);filter:brightness(1.15)}
-@keyframes spin{to{--a:360deg}}
-@keyframes glow{0%,100%{box-shadow:0 0 10px rgba(212,175,55,.2)}50%{box-shadow:0 0 28px rgba(212,175,55,.5)}}
-@keyframes alarm{0%,100%{box-shadow:0 0 10px rgba(255,107,94,.3)}50%{box-shadow:0 0 30px rgba(255,107,94,.75)}}
-@keyframes halo{0%,100%{box-shadow:0 0 10px rgba(212,175,55,.3)}50%{box-shadow:0 0 28px rgba(240,210,122,.75)}}
-@keyframes drift{to{transform:translate(5%,4%) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){body::before,.brand .logo,.grid>.dev{animation:none!important}}
+.times{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:7px 12px;border-radius:12px;background:rgba(212,175,55,.09);font-size:13px;color:var(--mut)}
+.times b{color:var(--gold2)}
+.over{font-size:12px;color:var(--red);margin-top:4px}
+.ci small{color:var(--mut);font-size:11px;margin-inline-start:6px}
+.done{border-top:1px solid var(--line);padding:9px 0 3px}
+.brow .btrack{height:14px;border-radius:99px}
+.bfill{height:100%;border-radius:99px;transform-origin:right;box-shadow:0 0 10px rgba(240,210,122,.6)}
+.pie svg{filter:drop-shadow(0 0 12px rgba(212,175,55,.45))}
+.card>.row:first-child>b{color:var(--gold2)}
+.tip{background:rgba(212,175,55,.08);border:0;border-radius:14px;padding:10px 12px;margin-top:8px}
+#app.enter .grid>*{animation:up .45s cubic-bezier(.2,.8,.2,1) backwards}
+#app.enter .grid>:nth-child(2){animation-delay:.06s}
+#app.enter .grid>:nth-child(3){animation-delay:.12s}
+#app.enter .grid>:nth-child(n+4){animation-delay:.18s}
+#app.enter .bfill{animation:grow .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+#app.enter .pie svg{animation:turn .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes turn{from{opacity:0;transform:rotate(-180deg) scale(.6)}}
+@keyframes pulse{50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#app *,#app *::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -211,7 +227,8 @@ const recordOf = (s, at) => {
   const path = segsOf(s).map(g => g.mode).filter((m, i, a) => i === 0 || m !== a[i - 1]);
   if (path.length > 1) r.mix = path.join('>');
   if (s.trail) r.trail = s.trail;
-  r.items = (s.orders || []).map(o => ({ n: o.n, q: o.q, p: o.p, c: o.c || 0 }));
+  r.items = (s.orders || []).map(o => ({ n: o.n, q: o.q, p: o.p, c: o.c || 0, at: o.at || 0 }));
+  if (s.fixed) r.bk = s.booked;
   return r;
 };
 
@@ -235,7 +252,7 @@ function normSession(x) {
     rate: num(x.rate), fixed: !!x.fixed, booked: num(x.booked),
     moves: num(x.moves), trail: String(x.trail || ''), paid: x.paid === true,
     changes: toList(x.changes, (id, c) => ({ id, at: num(c.at), mode: num(c.mode) || 2, rate: num(c.rate) })).sort((a, b) => a.at - b.at),
-    orders: toList(x.orders, (id, o) => ({ id, n: String(o.n || 'طلب'), p: num(o.p), c: num(o.c), q: Math.max(1, num(o.q) || 1) })),
+    orders: toList(x.orders, (id, o) => ({ id, n: String(o.n || 'طلب'), p: num(o.p), c: num(o.c), q: Math.max(1, num(o.q) || 1), at: num(o.at) })),
     ending: x.ending && typeof x.ending === 'object' ? { at: num(x.ending.at), rec: x.ending.rec || {} } : null
   };
 }
@@ -247,7 +264,7 @@ function fromVal(v) {
     d2: num(d.d2), d3: num(d.d3), d4: num(d.d4),
     s: d.session && typeof d.session === 'object' ? normSession(d.session) : null
   }));
-  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), paid: true, items: recItemsOf(x.items) })).sort((a, b) => a.t - b.t);
+  const history = toList(v.history, (id, x) => ({ id, t: num(x.t), dev: String(x.dev || ''), mode: num(x.mode) || 2, ms: num(x.ms), time: num(x.time), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), mix: String(x.mix || ''), trail: String(x.trail || ''), st: num(x.st), bk: num(x.bk), paid: true, items: recItemsOf(x.items) })).sort((a, b) => a.t - b.t);
   const days = toList(v.days, (id, x) => ({ id, at: num(x.at), n: num(x.n), play: num(x.play), ord: num(x.ord), oc: num(x.oc), tot: num(x.tot), from: num(x.from), due: num(x.due), bd: num(x.bd), mins: num(x.mins), hours: normArr(x.hours, 24), dur: Object.assign({ a: 0, b: 0, c: 0, d: 0 }, x.dur || {}), modes: x.modes || {}, items: normItems(x.items) })).sort((a, b) => a.at - b.at);
   const expenses = toList(v.expenses, (id, x) => ({ id, t: num(x.t), name: String(x.name || ''), amt: num(x.amt) })).sort((a, b) => a.t - b.t);
   const items = toList(v.items, (id, x) => ({ id, name: String(x.name || ''), price: num(x.price), cost: num(x.cost) }));
@@ -267,6 +284,8 @@ function render() {
   const keep = captureForm();
   $('app').innerHTML = buildView();
   restoreForm(keep);
+  $('app').className = UI.tab !== UI.shown ? 'enter' : '';
+  UI.shown = UI.tab;
   renderModal();
 }
 function buildView() {
@@ -367,10 +386,17 @@ function todayCard() {
   if (S.close) h += `<div class="mut">جاري قفل اليوم وحفظه...</div>`;
   else if (UI.close) h += `<div class="row"><button class="btn bad" data-a="doClose">تأكيد قفل اليوم</button><button class="btn ghost" data-a="cancelClose">إلغاء</button></div>`;
   else h += `<div class="row"><button class="btn" data-a="close" ${active || !L.length ? 'disabled' : ''}>قفل اليوم دلوقتي</button></div>`;
-  L.slice(0, 30).forEach(x => { h += `<div class="row mut"><span>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)} · ${modeText(x)} · ${x.st ? hm(x.st) + ' – ' : ''}${hm(x.t)} · ${hms(x.ms)}</span><b>${x.tot} ج</b></div>`; });
+  L.slice(0, 30).forEach(x => { h += doneRow(x); });
   return h + `</div>`;
 }
 
+function doneRow(x) {
+  const over = x.bk && x.st ? x.t - x.st - x.bk : 0;
+  return `<div class="done"><div class="row"><b>${esc(x.trail ? x.trail.split('|').join(' ← ') : x.dev)}</b><b>${x.tot} ج</b></div>` +
+    `<div class="mut">${modeText(x)} · ${x.st ? 'بدأت ' + hm(x.st) + ' · ' : ''}خلصت ${hm(x.t)} · لعب ${hms(x.ms)}${x.bk && x.st ? ' · ميعادها ' + hm(x.st + x.bk) : ''}</div>` +
+    (x.items || []).map(o => `<div class="mut">${esc(o.n)}${o.q > 1 ? ' × ' + o.q : ''}${o.at ? ' · نزل ' + hm(o.at) : ''} · ${o.p * o.q} ج</div>`).join('') +
+    (over >= 60000 ? `<div class="over">عديت الوقت بـ ${hms(over)}</div>` : '') + `</div>`;
+}
 const DAY_MS = 24 * HOUR;
 function recentDays() { const cut = now() - 30 * DAY_MS; return S.days.filter(x => x.at >= cut).slice().reverse(); }
 function dayRow(x) {
@@ -466,10 +492,12 @@ function deviceCard(d, t) {
   if (s.ending) return h + `<div class="mut">جاري حفظ الحساب...</div><div class="tot">الإجمالي ${s.ending.rec.tot} جنيه</div></div>`;
   const fx = s.fixed, rem = s.booked - (t - s.start);
   h += `<div class="row"><span class="mut">${fx ? 'متبقي' : 'مدة اللعب'}</span><span class="timer${fx && rem <= 0 ? ' late' : ''}" data-t="${id}">${hms(fx ? Math.max(0, rem) : t - s.start)}</span></div>`;
+  h += `<div class="times"><span>بدأت <b>${hm(s.start)}</b></span><span>${fx ? `هتخلص <b>${hm(s.start + s.booked)}</b>` : 'وقت مفتوح'}</span></div>`;
+  if (fx) h += `<div class="over" data-o="${id}">${rem < 0 ? 'عديت الوقت بـ ' + hms(-rem) : ''}</div>`;
   if (fx && rem <= 0) h += `<div class="mut late">انتهى الوقت، زوّد الوقت أو أنهي الجلسة</div>`;
   if (!fx && t - s.start >= 4 * HOUR) h += `<div class="mut late">شغالة من ${hm(s.start)} (${Math.floor((t - s.start) / HOUR)} ساعة)، اتأكد إنها مش منسية</div>`;
   h += `<div class="mut tm">سعر الساعة ${curSeg(s).rate} ج</div><div class="tot">الإجمالي <span data-m="tot-${id}">${totalOf(s, t)}</span> جنيه <span class="mut">(الوقت <span data-m="tc-${id}">${timeCost(s, t)}</span> + الطلبات ${ordSum(s)})</span></div>`;
-  s.orders.forEach(o => { h += `<div class="row mut"><span class="ci">${esc(o.n)}${o.q > 1 ? ` × ${o.q}` : ''}</span><span>${o.p * o.q} ج <button class="btn ghost" style="padding:2px 9px" data-a="rmo" data-id="${id}" data-k="${o.id}">×</button></span></div>`; });
+  s.orders.forEach(o => { h += `<div class="row mut"><span class="ci">${esc(o.n)}${o.q > 1 ? ` × ${o.q}` : ''}${o.at ? ` <small>نزل ${hm(o.at)}</small>` : ''}</span><span>${o.p * o.q} ج <button class="btn ghost" style="padding:2px 9px" data-a="rmo" data-id="${id}" data-k="${o.id}">×</button></span></div>`; });
   h += qtyRow(id) + itemChips(id);
   h += `<div class="row"><input id="on-${id}" placeholder="الصنف (اختياري)"><input id="op-${id}" type="number" inputmode="decimal" placeholder="السعر" style="flex:0 0 90px"><input id="oc-${id}" type="number" inputmode="decimal" placeholder="تكلفة" style="flex:0 0 90px"><button class="btn bt-item" data-a="addo" data-id="${id}">إضافة</button></div>`;
   h += xferBlock(d);
@@ -524,6 +552,7 @@ async function startSession(d) {
 }
 async function addOrderRecord(devId, order) {
   const oid = newKey();
+  order = Object.assign({ at: now() }, order);
   const res = await tx('devices/' + devId + '/session', cur => {
     if (!cur || cur.ending) return undefined;
     return Object.assign({}, cur, { orders: Object.assign({}, cur.orders, { [oid]: order }) });
@@ -816,6 +845,8 @@ function tick() {
     const s = d.s;
     if (!s || s.ending) return;
     const left = s.fixed ? s.booked - (t - s.start) : t - s.start;
+    const ov = s.fixed && left < 0 && document.querySelector('[data-o="' + d.id + '"]');
+    if (ov) ov.textContent = 'عديت الوقت بـ ' + hms(-left);
     if (s.fixed) {
       const kw = s.sid + '|' + s.booked + '|w', ke = s.sid + '|' + s.booked + '|e';
       if (left > 0 && left <= wm && !alertSeen(kw)) { alertMark(kw); fire = true; UI.msgs.push('تنبيه: ' + d.name + ' باقي ' + Math.ceil(left / MIN) + ' دقيقة على انتهاء الوقت'); }
@@ -1016,7 +1047,7 @@ function dm(t) { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.ge
 function durBucket(ms) { const m = ms / MIN; return m <= 30 ? 'a' : m <= 60 ? 'b' : m <= 120 ? 'c' : 'd'; }
 function normArr(a, n) { const arr = Array.isArray(a) ? a : Object.values(a || {}); const out = new Array(n).fill(0); for (let i = 0; i < n; i++) out[i] = num(arr[i]); return out; }
 function normItems(a) { const arr = Array.isArray(a) ? a : Object.values(a || {}); return arr.filter(x => x && typeof x === 'object').map(x => ({ n: String(x.n || ''), q: num(x.q), rev: num(x.rev), cost: num(x.cost) })); }
-function recItemsOf(a) { const arr = Array.isArray(a) ? a : Object.values(a || {}); return arr.filter(x => x && typeof x === 'object').map(x => ({ n: String(x.n || ''), q: num(x.q) || 1, p: num(x.p), c: num(x.c) })); }
+function recItemsOf(a) { const arr = Array.isArray(a) ? a : Object.values(a || {}); return arr.filter(x => x && typeof x === 'object').map(x => ({ n: String(x.n || ''), q: num(x.q) || 1, p: num(x.p), c: num(x.c), at: num(x.at) })); }
 function aggStats(recs) {
   const hours = new Array(24).fill(0), dur = { a: 0, b: 0, c: 0, d: 0 }, modes = {}, map = {};
   let mins = 0;
