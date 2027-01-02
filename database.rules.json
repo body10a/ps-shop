@@ -4,8 +4,63 @@
     ".write": false,
     "shops": {
       "$shop": {
-        ".read": true,
-        ".write": true
+        ".read": "root.child('club/'+$shop+'/on').val() !== true || root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+        ".write": "root.child('club/'+$shop+'/on').val() !== true || root.child('club/'+$shop+'/roles/'+auth.uid).exists()"
+      }
+    },
+    "club": {
+      "$shop": {
+        "on": {
+          ".read": true,
+          ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).val() === 'master'"
+        },
+        "public": {
+          ".read": "auth != null",
+          ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()"
+        },
+        "roles": {
+          ".read": "root.child('club/'+$shop+'/roles/'+auth.uid).val() === 'master'",
+          ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).val() === 'master'",
+          "$u": {
+            ".read": "auth.uid === $u"
+          }
+        },
+        "codes": {
+          ".read": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+          ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()"
+        },
+        "customers": {
+          ".read": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+          "$u": {
+            ".read": "auth.uid === $u",
+            ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+            "name": {
+              ".write": "auth.uid === $u"
+            },
+            "phone": {
+              ".write": "auth.uid === $u",
+              ".validate": "auth.token.email === newData.val() + '@c.abk' || root.child('club/'+$shop+'/roles/'+auth.uid).exists()"
+            },
+            "entered": {
+              ".write": "auth.uid === $u"
+            },
+            "verified": {
+              ".write": "auth.uid === $u",
+              ".validate": "newData.val() === true && newData.parent().child('entered').val() === root.child('club/'+$shop+'/codes/'+$u).val()"
+            }
+          }
+        },
+        "bookings": {
+          ".read": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+          ".write": "root.child('club/'+$shop+'/roles/'+auth.uid).exists()",
+          "$u": {
+            ".read": "auth.uid === $u",
+            "$id": {
+              ".write": "auth.uid === $u && root.child('club/'+$shop+'/customers/'+$u+'/verified').val() === true && !data.exists()",
+              ".validate": "newData.child('status').val() === 'new' || root.child('club/'+$shop+'/roles/'+auth.uid).exists()"
+            }
+          }
+        }
       }
     }
   }

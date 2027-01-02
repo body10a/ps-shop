@@ -167,6 +167,7 @@ button:active:not(:disabled){transform:scale(.95);filter:brightness(1.15)}
 </div>
 <div id="modalHost"></div>
 <script type="module">
+import { gate } from "./club.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, update, push, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -183,6 +184,7 @@ const KEY_ALERTS = 'ps_alerts_' + SHOP;
 
 const app = initializeApp(FB_CONFIG);
 const db = getDatabase(app);
+await gate();
 const R = (p = '') => ref(db, 'shops/' + SHOP + (p ? '/' + p : ''));
 const newKey = () => push(R()).key;
 
