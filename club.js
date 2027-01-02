@@ -94,14 +94,24 @@ function staff() {
   acts.gate = async () => { if (!confirm(on ? 'توقف شاشة الدخول؟' : 'تشغل شاشة الدخول؟ أي حد من غير حساب مش هيدخل')) return; await set(R('on'), !on); on = !on; document.activeElement.blur(); show(); };
 }
 
+const late = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
+const step = text => { const el = document.querySelector('#app .card'); if (el) el.textContent = text; };
+const stuck = () => { step('الاتصال بطيء أو فيه مشكلة. اقفل الصفحة وافتحها تاني، ولو فضلت ابعت سكرين شوت.'); return new Promise(() => {}); };
 export async function gate() {
   app = getApp(); auth = getAuth(app); db = getDatabase(app);
-  await auth.authStateReady();
-  try { on = (await val(R('on'))) === true; } catch { return; }   // الصلاحيات لسه ماتنشرتش: الموقع زي ما هو
+  step('بتأكد من الدخول (1)...');
+  try { await late(auth.authStateReady()); } catch {}
+  step('بتأكد من الدخول (2)...');
+  try {   // طلب مباشر بمهلة، عشان مايعلقش الموقع
+    const r = await late(fetch(`${app.options.databaseURL}/club/${SHOP}/on.json`, { cache: 'no-store' }));
+    if (!r.ok) return;   // الصلاحيات لسه ماتنشرتش: الموقع زي ما هو
+    on = (await late(r.json())) === true;
+  } catch { return; }
   const u = auth.currentUser;
   if (!u) { if (!on && location.hash !== '#club') return; screen(); loginScreen(); return new Promise(() => {}); }
+  step('بتأكد من الدخول (3)...');
+  try { role = await late(val(R('roles/' + u.uid))); } catch { return stuck(); }
   screen();
-  role = await val(R('roles/' + u.uid)).catch(() => null);
   if (role) return staff();
   customer(u.uid); return new Promise(() => {});
 }
